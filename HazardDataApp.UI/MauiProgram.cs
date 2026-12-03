@@ -19,10 +19,14 @@ public static class MauiProgram
 #endif
         // UI registers business services; Database and Supabase stay behind that boundary.
         builder.Services.AddHazardBusinessLogic();
-        builder.Services.AddSingleton<HomePage>();
-        builder.Services.AddSingleton<ArticlePage>();
-        builder.Services.AddSingleton<StatsPage>();
-        builder.Services.AddSingleton<AppShell>();
+        // Fresh pages per session prevent another login seeing the previous user's data.
+        builder.Services.AddTransient<HomePage>();
+        builder.Services.AddTransient<ArticlePage>();
+        builder.Services.AddTransient<StatsPage>();
+        builder.Services.AddTransient<AppShell>();
+        builder.Services.AddSingleton<Func<AppShell>>(services => () => services.GetRequiredService<AppShell>());
+        builder.Services.AddSingleton<Func<LoginPage>>(services => () => services.GetRequiredService<LoginPage>());
+        builder.Services.AddTransient<LoginPage>();
         return builder.Build();
     }
 }

@@ -10,6 +10,7 @@ public interface IReportService
     Task<QuickStatsData> GetQuickStatsAsync(int? numberOfDays = null);
     Task<IReadOnlyList<Article>> GetArticlesAsync();
     Task<Article> AddArticleAsync(string title, string body);
+    Task<Article> UpdateArticleAsync(long id, string title, string body);
     Task<Article> SetArticlePublishedAsync(long id, bool isPublished);
     Task DeleteArticleAsync(long id);
 }

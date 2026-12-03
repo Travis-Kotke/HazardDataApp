@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:views="clr-namespace:HazardDataApp.UI.Views"
              x:Class="HazardDataApp.UI.Views.StatsPage"
-             Title="Stats"
+             Title="Hazards Data App"
              BackgroundColor="#F3F6FA">
     <Grid Padding="24,20" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
@@ -195,10 +195,7 @@
         <Button Grid.Row="3"
                 x:Name="ExportButton"
                 Text="Export"
-                Background="#087E8B"
-                TextColor="White"
-                CornerRadius="8"
-                Padding="14,8"
+                Style="{StaticResource AdminPrimaryButtonStyle}"
                 HorizontalOptions="End"
                 Clicked="OnExportClicked" />
     </Grid>

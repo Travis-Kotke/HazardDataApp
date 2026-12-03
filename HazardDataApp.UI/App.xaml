@@ -2,5 +2,38 @@
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="HazardDataApp.UI.App">
-    <Application.Resources />
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Shared dashboard styling follows the Stats page palette. -->
+            <Style x:Key="AdminCardStyle" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E1E8F0" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style x:Key="AdminFieldStyle" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="#F3F7FB" />
+                <Setter Property="Stroke" Value="#CBD6E2" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+                <Setter Property="Padding" Value="10,0" />
+            </Style>
+            <Style x:Key="AdminPrimaryButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="#087E8B" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="BorderColor" Value="#087E8B" />
+                <Setter Property="BorderWidth" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="14,8" />
+                <Setter Property="HeightRequest" Value="44" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+            <Style x:Key="AdminSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AdminPrimaryButtonStyle}">
+                <Setter Property="BackgroundColor" Value="#E8F3F5" />
+                <Setter Property="TextColor" Value="#087E8B" />
+                <Setter Property="BorderColor" Value="#C5E1E5" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

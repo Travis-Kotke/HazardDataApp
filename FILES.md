@@ -71,3 +71,16 @@ Homepage branch additions:
 - `sql/add_report_flag.sql`
 - `HazardDataApp.UI/Resources/Images/report_flag.svg`
 - `HazardDataApp.Database/SupabaseConfig.defaults.cs`
+
+Login branch additions:
+
+- `HazardDataApp.Database/Repositories/IAuthRepository.cs`
+- `HazardDataApp.Database/Repositories/AuthRepository.cs`
+- `HazardDataApp.BusinessLogic/Services/IAuthService.cs`
+- `HazardDataApp.BusinessLogic/Services/AuthService.cs`
+- `HazardDataApp.UI/Views/LoginPage.xaml`
+- `HazardDataApp.UI/Views/LoginPage.xaml.cs`
+- `HazardDataApp.UI/Resources/Images/article_publish.svg`
+- `HazardDataApp.UI/Resources/Images/article_unpublish.svg`
+- `HazardDataApp.UI/Resources/Images/article_download.svg`
+- `HazardDataApp.UI/Resources/Images/article_delete.svg`

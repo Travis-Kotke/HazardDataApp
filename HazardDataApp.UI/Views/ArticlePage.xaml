@@ -3,168 +3,174 @@
     x:Class="HazardDataApp.UI.Views.ArticlePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Article"
-    BackgroundColor="#F4F4F4">
+    Title="Hazards Data App"
+    BackgroundColor="#F3F6FA">
 
     <ContentPage.Resources>
         <ResourceDictionary>
-            <Style x:Key="TabButtonStyle" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="#E8E8E8" />
-                <Setter Property="TextColor" Value="#333333" />
-                <Setter Property="BorderColor" Value="#777777" />
+            <!-- The article rows stay light in both OS themes, so these colors are explicit. -->
+            <Style x:Key="ArticleActionButtonStyle" TargetType="ImageButton">
+                <Setter Property="BackgroundColor" Value="#E8F3F5" />
+                <Setter Property="BorderColor" Value="#C5E1E5" />
                 <Setter Property="BorderWidth" Value="1" />
-                <Setter Property="CornerRadius" Value="2" />
-                <Setter Property="Padding" Value="14,7" />
-                <Setter Property="HeightRequest" Value="38" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="MinimumWidthRequest" Value="0" />
+                <Setter Property="MinimumHeightRequest" Value="0" />
+                <Setter Property="WidthRequest" Value="{OnPlatform Default=44, WinUI=36}" />
+                <Setter Property="HeightRequest" Value="{OnPlatform Default=44, WinUI=36}" />
+                <Setter Property="Padding" Value="8" />
             </Style>
-            <Style x:Key="SelectedTabButtonStyle"
-                   TargetType="Button"
-                   BasedOn="{StaticResource TabButtonStyle}">
-                <Setter Property="BackgroundColor" Value="White" />
-                <Setter Property="FontAttributes" Value="Bold" />
+            <Style x:Key="ArticleDeleteButtonStyle" TargetType="ImageButton"
+                   BasedOn="{StaticResource ArticleActionButtonStyle}">
+                <Setter Property="BackgroundColor" Value="#FDECEE" />
+                <Setter Property="BorderColor" Value="#ECC9CF" />
             </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid Padding="18"
-          RowDefinitions="Auto,*"
-          RowSpacing="0">
-
-        <!-- main content -->
-        <Border Grid.Row="1"
-                BackgroundColor="White"
-                Stroke="#777777"
-                StrokeThickness="1.5"
-                Padding="14"
-                Margin="0"
-                StrokeShape="RoundRectangle 2">
-
-            <Grid ColumnDefinitions="0.95*,1.05*"
-                  ColumnSpacing="18">
+    <Grid Padding="24,20" ColumnDefinitions="0.95*,1.05*" ColumnSpacing="18">
 
                 <!-- article list on the left -->
-                <Grid Grid.Column="0"
-                      RowDefinitions="Auto,*"
-                      RowSpacing="0">
+                <Border Grid.Column="0" Style="{StaticResource AdminCardStyle}">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+                    <Label Text="Safety articles" FontSize="20" FontAttributes="Bold" TextColor="#172B4D" />
 
-                    <Grid Grid.Row="0"
-                          ColumnDefinitions="1.1*,1.5*"
-                          BackgroundColor="#D8D8D8"
-                          Padding="7,5">
+                    <Grid Grid.Row="1"
+                          ColumnDefinitions="*,Auto"
+                          BackgroundColor="#F3F7FB"
+                          Padding="12,10">
                         <Label Text="Name"
                                FontAttributes="Bold"
-                               TextColor="#333333"
+                               TextColor="#26364A"
                                VerticalOptions="Center" />
                         <Label Grid.Column="1"
                                Text="Actions"
+                               HorizontalOptions="End"
                                FontAttributes="Bold"
-                               TextColor="#333333"
+                               TextColor="#26364A"
                                VerticalOptions="Center" />
                     </Grid>
 
-                    <CollectionView Grid.Row="1"
+                    <CollectionView Grid.Row="2"
+                                    x:Name="ArticlesList"
                                     ItemsSource="{Binding Articles}"
-                                    SelectionMode="None">
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnArticleSelectionChanged">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="1.1*,1.5*"
-                                      Padding="6,5"
-                                      MinimumHeightRequest="42"
+                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" Margin="0,2" Padding="12,10"
                                       BackgroundColor="{Binding RowColor}">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="BackgroundColor" Value="#E8F3F5" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="36">
                                     <Label Text="{Binding Title}"
-                                           TextColor="#333333"
+                                           TextColor="#26364A"
                                            VerticalOptions="Center"
                                            LineBreakMode="TailTruncation" />
 
                                     <HorizontalStackLayout Grid.Column="1"
-                                                           Spacing="5"
+                                                           Spacing="8"
                                                            VerticalOptions="Center"
-                                                           HorizontalOptions="Start">
-                                        <Button Text="›"
-                                                FontSize="23"
-                                                Padding="0"
-                                                WidthRequest="38"
-                                                HeightRequest="34"
-                                                Clicked="OnOpenArticleClicked"
-                                                CommandParameter="{Binding .}"
-                                                AutomationProperties.Name="Open article" />
-                                        <Button Text="◎"
-                                                FontSize="20"
-                                                Padding="0"
-                                                WidthRequest="38"
-                                                HeightRequest="34"
+                                                           HorizontalOptions="End">
+                                        <ImageButton Source="article_publish.png"
                                                 Clicked="OnPublishArticleClicked"
+                                                Style="{StaticResource ArticleActionButtonStyle}"
+                                                ToolTipProperties.Text="Publish article"
                                                 CommandParameter="{Binding .}"
-                                                AutomationProperties.Name="Publish article" />
-                                        <Button Text="⇩"
-                                                FontSize="21"
-                                                Padding="0"
-                                                WidthRequest="38"
-                                                HeightRequest="34"
+                                                AutomationProperties.Name="Publish article">
+                                            <ImageButton.Triggers>
+                                                <DataTrigger TargetType="ImageButton" Binding="{Binding IsPublished}" Value="True">
+                                                    <Setter Property="Source" Value="article_unpublish.png" />
+                                                    <Setter Property="ToolTipProperties.Text" Value="Unpublish article" />
+                                                    <Setter Property="AutomationProperties.Name" Value="Unpublish article" />
+                                                </DataTrigger>
+                                            </ImageButton.Triggers>
+                                        </ImageButton>
+                                        <ImageButton Source="article_download.png"
                                                 Clicked="OnDownloadArticleClicked"
+                                                Style="{StaticResource ArticleActionButtonStyle}"
+                                                ToolTipProperties.Text="Download article"
                                                 CommandParameter="{Binding .}"
                                                 AutomationProperties.Name="Download article" />
-                                        <Button Text="▢"
-                                                FontSize="20"
-                                                Padding="0"
-                                                WidthRequest="38"
-                                                HeightRequest="34"
+                                        <ImageButton Source="article_delete.png"
                                                 Clicked="OnDeleteArticleClicked"
+                                                Style="{StaticResource ArticleDeleteButtonStyle}"
+                                                ToolTipProperties.Text="Delete article"
                                                 CommandParameter="{Binding .}"
                                                 AutomationProperties.Name="Delete article" />
                                     </HorizontalStackLayout>
-                                </Grid>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
                 </Grid>
+                </Border>
 
-                <!-- add article form on the right -->
-                <Grid Grid.Column="1"
-                      RowDefinitions="Auto,Auto,*,Auto"
-                      RowSpacing="10"
-                      Padding="0,8,0,0">
-
-                    <Label Grid.Row="0"
+                <!-- Selected articles use the same editor; only Save writes content changes. -->
+                <Border Grid.Column="1" Style="{StaticResource AdminCardStyle}">
+                <Grid
+                      RowDefinitions="Auto,Auto,*"
+                      RowSpacing="14">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label x:Name="PanelHeading"
                            Text="Add Article"
-                           FontSize="18"
+                           FontSize="20"
                            FontAttributes="Bold"
-                           TextColor="#333333"
+                           TextColor="#172B4D"
                            VerticalOptions="Center" />
+                        <Button Grid.Column="1" x:Name="NewArticleButton" Text="New article"
+                                Clicked="OnNewArticleClicked" IsVisible="False" Padding="12,6"
+                                Style="{StaticResource AdminSecondaryButtonStyle}" />
+                    </Grid>
+                    <Label Grid.Row="1" x:Name="ArticleStatus" IsVisible="False" TextColor="#66788A" FontSize="13" />
 
-                    <Entry Grid.Row="1"
+                    <Grid Grid.Row="2" x:Name="ArticleForm" RowDefinitions="Auto,*,Auto" RowSpacing="14">
+
+                    <Border Grid.Row="0" Style="{StaticResource AdminFieldStyle}">
+                    <Entry
                            x:Name="HeaderEntry"
+                           SemanticProperties.Description="Article title"
                            Placeholder="*Header input"
-                           PlaceholderColor="#555555"
-                           TextColor="#222222"
-                           BackgroundColor="White"
-                           HeightRequest="42"
+                           PlaceholderColor="#66788A"
+                           TextColor="#26364A"
+                           BackgroundColor="Transparent"
+                           FontSize="15" HeightRequest="44"
                            ClearButtonVisibility="WhileEditing">
                     </Entry>
+                    </Border>
 
-                    <Editor Grid.Row="2"
+                    <Border Grid.Row="1" Style="{StaticResource AdminFieldStyle}" Padding="10,8">
+                    <Editor
                             x:Name="BodyEditor"
+                            SemanticProperties.Description="Article contents"
                             Placeholder="Text input"
-                            PlaceholderColor="#555555"
-                            TextColor="#222222"
-                            BackgroundColor="White"
+                            PlaceholderColor="#66788A"
+                            TextColor="#26364A"
+                            BackgroundColor="Transparent" FontSize="15"
                             AutoSize="Disabled"
                             VerticalOptions="Fill"
                             />
+                    </Border>
 
-                    <Button Grid.Row="3"
+                    <Button Grid.Row="2"
+                            x:Name="SaveArticleButton"
                             Text="Add article"
                             HorizontalOptions="End"
-                            WidthRequest="120"
-                            HeightRequest="42"
-                            Clicked="OnAddArticleClicked"
-                            BackgroundColor="#F7F7F7"
-                            TextColor="#333333"
-                            BorderColor="#777777"
-                            BorderWidth="1.5"
-                            CornerRadius="8" />
+                            WidthRequest="140"
+                            Clicked="OnSaveArticleClicked"
+                            Style="{StaticResource AdminPrimaryButtonStyle}" />
+                    </Grid>
+
                 </Grid>
-            </Grid>
-        </Border>
+                </Border>
     </Grid>
 </ContentPage>

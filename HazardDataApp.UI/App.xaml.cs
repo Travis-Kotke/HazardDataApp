@@ -1,13 +1,18 @@
+using HazardDataApp.UI.Views;
+
 namespace HazardDataApp.UI;
 
 public partial class App : Application
 {
-    private readonly AppShell shell;
-    public App(AppShell shell)
+    private readonly LoginPage loginPage;
+    public App(LoginPage loginPage)
     {
         InitializeComponent();
-        this.shell = shell;
+        this.loginPage = loginPage;
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) => new(shell);
+    protected override Window CreateWindow(IActivationState? activationState) => new(loginPage)
+    {
+        Title = "Hazards Data App"
+    };
 }

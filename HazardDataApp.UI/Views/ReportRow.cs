@@ -10,13 +10,13 @@ public sealed class ReportRow(Report report, int index) : INotifyPropertyChanged
 
     public Report Report { get; } = report;
     public Color Background => IsSelected
-        ? Color.FromArgb("#DAD0F5")
-        : Color.FromArgb(index % 2 == 0 ? "#F5F5F8" : "#FFFFFF");
+        ? Color.FromArgb("#DDF0F3")
+        : Color.FromArgb(index % 2 == 0 ? "#F3F7FB" : "#FFFFFF");
     public string PublicLabel => Report.Published ? "Yes" : "No";
     public string StatusLabel => Report.IsResolved ? "Resolved" : "Unresolved";
     public string ResolutionAction => Report.IsResolved ? "Reopen" : "Resolve";
     public string FlagLabel => Report.IsFlagged ? "Unflag" : "Flag";
-    public Color FlagColor => Color.FromArgb(Report.IsFlagged ? "#FCE8DD" : "#EEEEF3");
+    public Color FlagColor => Color.FromArgb(Report.IsFlagged ? "#FCE8DD" : "#F3F7FB");
     public Color SeverityColor => Color.FromArgb(Report.Severity switch
     {
         "High" => "#AC2525",

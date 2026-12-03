@@ -218,6 +218,19 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
         return MapArticle(record);
     }
 
+    public async Task<Article> UpdateArticleAsync(long id, string title, string body)
+    {
+        if (id <= 0)
+            throw new ArgumentException("Invalid article ID.");
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Article title is required.");
+        if (string.IsNullOrWhiteSpace(body))
+            throw new ArgumentException("Article body is required.");
+
+        var record = await repository.UpdateArticleAsync(id, title.Trim(), body.Trim());
+        return MapArticle(record);
+    }
+
     public async Task<Article> SetArticlePublishedAsync(long id, bool isPublished)
     {
         if (id <= 0)

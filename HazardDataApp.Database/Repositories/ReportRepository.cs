@@ -63,6 +63,20 @@ internal sealed class ReportRepository(SupabaseConnection connection) : IReportR
         return response.Models.Single();
     }
 
+    public async Task<ArticleRecord> UpdateArticleAsync(long id, string title, string body)
+    {
+        var client = await connection.GetClientAsync();
+        // Patch only the editable content, preserving publication status and creation date.
+        var response = await client.From<ArticleRecord>()
+            .Where(article => article.Id == id)
+            .Set(article => article.Title, title)
+            .Set(article => article.Body, body)
+            .Update();
+
+        return response.Models.SingleOrDefault()
+            ?? throw new InvalidOperationException("The article could not be saved. It may have been deleted, or your account may not have permission.");
+    }
+
     public async Task<ArticleRecord> SetArticlePublishedAsync(
         long id, bool isPublished)
     {
