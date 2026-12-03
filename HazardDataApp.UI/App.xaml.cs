@@ -4,14 +4,15 @@ namespace HazardDataApp.UI;
 
 public partial class App : Application
 {
-    private readonly LoginPage loginPage;
-    public App(LoginPage loginPage)
+    private readonly Func<LoginPage> createLoginPage;
+    public App(Func<LoginPage> createLoginPage)
     {
         InitializeComponent();
-        this.loginPage = loginPage;
+        this.createLoginPage = createLoginPage;
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) => new(loginPage)
+    // Create login after shared application resources have been initialized.
+    protected override Window CreateWindow(IActivationState? activationState) => new(createLoginPage())
     {
         Title = "Hazards Data App"
     };

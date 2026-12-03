@@ -2,38 +2,41 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="HazardDataApp.UI.Views.LoginPage"
-             Title="Hazards Data App" BackgroundColor="#F5F4FA">
+             Title="Hazards Data App" BackgroundColor="#F3F6FA">
     <!-- This is the whole startup page. The admin tabs are created only after login. -->
     <ScrollView>
-        <Grid Padding="24" VerticalOptions="Center">
-            <Border Padding="28" Stroke="#DEDCE8" StrokeShape="RoundRectangle 16"
-                    BackgroundColor="White" MaximumWidthRequest="440" HorizontalOptions="Fill">
+        <Grid Padding="24,20" VerticalOptions="Center">
+            <Border Style="{StaticResource AdminCardStyle}" Padding="28"
+                    MaximumWidthRequest="440" HorizontalOptions="Fill">
                 <VerticalStackLayout Spacing="20">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="Hazards Data App" FontSize="28" FontAttributes="Bold" TextColor="#24242B" />
-                        <Label Text="Admin sign in" FontSize="20" FontAttributes="Bold" TextColor="#34343E" />
+                        <Label Text="Hazards Data App" FontSize="28" FontAttributes="Bold" TextColor="#172B4D" />
+                        <Label Text="Admin sign in" FontSize="20" FontAttributes="Bold" TextColor="#172B4D" />
                         <Label Text="Use your existing administrator account to view and manage campus reports."
-                               FontSize="14" TextColor="#666670" />
+                               FontSize="14" TextColor="#66788A" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Email" FontAttributes="Bold" TextColor="#34343E" />
+                        <Label Text="Email" FontAttributes="Bold" TextColor="#26364A" />
+                        <Border Style="{StaticResource AdminFieldStyle}">
                         <Entry x:Name="EmailEntry" Placeholder="Email address" Keyboard="Email" ReturnType="Next"
                                Completed="OnEmailCompleted" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
-                               BackgroundColor="#F7F7FA" TextColor="#24242B" PlaceholderColor="#777780"
-                               HeightRequest="48" SemanticProperties.Description="Administrator email address" />
+                               BackgroundColor="Transparent" TextColor="#26364A" PlaceholderColor="#66788A"
+                               FontSize="15" HeightRequest="48" SemanticProperties.Description="Administrator email address" />
+                        </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Password" FontAttributes="Bold" TextColor="#34343E" />
+                        <Label Text="Password" FontAttributes="Bold" TextColor="#26364A" />
+                        <Border Style="{StaticResource AdminFieldStyle}">
                         <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" ReturnType="Go"
                                Completed="OnSignInClicked" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
-                               BackgroundColor="#F7F7FA" TextColor="#24242B" PlaceholderColor="#777780"
-                               HeightRequest="48" SemanticProperties.Description="Administrator password" />
+                               BackgroundColor="Transparent" TextColor="#26364A" PlaceholderColor="#66788A"
+                               FontSize="15" HeightRequest="48" SemanticProperties.Description="Administrator password" />
+                        </Border>
                     </VerticalStackLayout>
-                    <Label x:Name="ErrorLabel" IsVisible="False" TextColor="#AA2525" FontSize="14" />
-                    <ActivityIndicator x:Name="LoadingIndicator" IsVisible="False" Color="#512BD4" />
+                    <Label x:Name="ErrorLabel" IsVisible="False" TextColor="#B42318" FontSize="14" />
+                    <ActivityIndicator x:Name="LoadingIndicator" IsVisible="False" Color="#087E8B" />
                     <Button x:Name="SignInButton" Text="Sign in" Clicked="OnSignInClicked"
-                            BackgroundColor="#512BD4" TextColor="White" BorderColor="#512BD4" BorderWidth="1"
-                            CornerRadius="8" HeightRequest="48" FontSize="16" />
+                            Style="{StaticResource AdminPrimaryButtonStyle}" HeightRequest="48" FontSize="16" />
                 </VerticalStackLayout>
             </Border>
         </Grid>
