@@ -9,6 +9,11 @@ public partial class ArticlePage : ContentPage
 {
     private readonly IReportService reportService;
     private bool busy;
+    private bool updatingSelection;
+    private bool changingArticle;
+    private long? selectedArticleId;
+    private string originalTitle = "";
+    private string originalBody = "";
 
     public ObservableCollection<Article> Articles { get; } = new();
 
@@ -31,21 +36,13 @@ public partial class ArticlePage : ContentPage
     {
         if (busy) return;
 
-        busy = true;
+        SetBusy(true);
 
         try
         {
             var articles = await reportService.GetArticlesAsync();
 
-            Articles.Clear();
-
-            for (int i = 0; i < articles.Count; i++)
-            {
-                articles[i].RowColor =
-                    i % 2 == 0 ? "#FFFFFF" : "#EEEEEE";
-
-                Articles.Add(articles[i]);
-            }
+            ShowArticles(articles);
         }
         catch (Exception ex)
         {
@@ -56,12 +53,13 @@ public partial class ArticlePage : ContentPage
         }
         finally
         {
-            busy = false;
+            SetBusy(false);
         }
     }
 
-    private async void OnAddArticleClicked(object sender, EventArgs e)
+    private async void OnSaveArticleClicked(object sender, EventArgs e)
     {
+        if (busy || changingArticle) return;
         string title = HeaderEntry.Text?.Trim() ?? "";
         string body = BodyEditor.Text?.Trim() ?? "";
 
@@ -83,69 +81,177 @@ public partial class ArticlePage : ContentPage
             return;
         }
 
+        var editingId = selectedArticleId;
         try
         {
-            busy = true;
+            SetBusy(true);
+            var saved = editingId is { } id
+                ? await reportService.UpdateArticleAsync(id, title, body)
+                : await reportService.AddArticleAsync(title, body);
 
-            await reportService.AddArticleAsync(title, body);
+            selectedArticleId = saved.Id;
+            HeaderEntry.Text = saved.Title;
+            BodyEditor.Text = saved.Body;
+            // Use the confirmed saved row. A failed list refresh must not turn a
+            // successful insert into an apparent failure and invite duplicate inserts.
+            ShowArticles(Articles.Where(article => article.Id != saved.Id)
+                .Append(saved).OrderByDescending(article => article.CreatedAt).ToList());
 
-            HeaderEntry.Text = "";
-            BodyEditor.Text = "";
-
-            await LoadArticlesAfterSaveAsync();
-
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Success",
-                "The article was saved to Supabase as a draft.",
+                editingId.HasValue ? "Article changes saved to Supabase." : "The article was saved to Supabase as a draft.",
                 "OK");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Save Failed", ex.Message, "OK");
+            await DisplayAlertAsync("Save Failed", ex.Message, "OK");
         }
         finally
         {
-            busy = false;
+            SetBusy(false);
         }
     }
 
-    private async Task LoadArticlesAfterSaveAsync()
+    private void ShowArticles(IReadOnlyList<Article> articles)
     {
-        var articles = await reportService.GetArticlesAsync();
-
-        Articles.Clear();
-
-        for (int i = 0; i < articles.Count; i++)
+        var previousId = selectedArticleId;
+        var preserveEdits = HasUnsavedChanges();
+        var editedTitle = HeaderEntry.Text;
+        var editedBody = BodyEditor.Text;
+        // Preserve the selected article when its publish state changes.
+        // If it was deleted, return to the creation form rather than showing stale content.
+        updatingSelection = true;
+        try
         {
-            articles[i].RowColor =
-                i % 2 == 0 ? "#FFFFFF" : "#EEEEEE";
-
-            Articles.Add(articles[i]);
+            Articles.Clear();
+            for (var index = 0; index < articles.Count; index++)
+            {
+                articles[index].RowColor = index % 2 == 0 ? "#FFFFFF" : "#F3F7FB";
+                Articles.Add(articles[index]);
+            }
+            ArticlesList.SelectedItem = Articles.FirstOrDefault(article => article.Id == selectedArticleId);
         }
+        finally { updatingSelection = false; }
+
+        if (ArticlesList.SelectedItem is Article selected)
+            ShowArticle(selected);
+        else
+            ShowNewArticle();
+
+        if (preserveEdits && previousId == selectedArticleId)
+        {
+            HeaderEntry.Text = editedTitle;
+            BodyEditor.Text = editedBody;
+        }
+    }
+
+    private async void OnArticleSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (updatingSelection) return;
+        var article = e.CurrentSelection.FirstOrDefault() as Article;
+        if (article?.Id == selectedArticleId) return;
+        if (busy || changingArticle) { RestoreSelection(); return; }
+        changingArticle = true;
+        try
+        {
+            if (!await CanLeaveEditorAsync()) { RestoreSelection(); return; }
+            if (article is not null) ShowArticle(article);
+            else ShowNewArticle();
+        }
+        finally { changingArticle = false; }
+    }
+
+    private void ShowArticle(Article article)
+    {
+        selectedArticleId = article.Id;
+        PanelHeading.Text = "Edit Article";
+        HeaderEntry.Text = article.Title;
+        BodyEditor.Text = article.Body;
+        originalTitle = NormalizeEditorText(HeaderEntry.Text);
+        originalBody = NormalizeEditorText(BodyEditor.Text);
+        ArticleStatus.Text = article.IsPublished ? "Published" : "Draft";
+        ArticleStatus.IsVisible = true;
+        SaveArticleButton.Text = "Save changes";
+        NewArticleButton.IsVisible = true;
+    }
+
+    private async void OnNewArticleClicked(object? sender, EventArgs e)
+    {
+        if (busy || changingArticle) return;
+        changingArticle = true;
+        try
+        {
+            if (await CanLeaveEditorAsync()) ShowNewArticle();
+        }
+        finally { changingArticle = false; }
+    }
+
+    private void ShowNewArticle()
+    {
+        selectedArticleId = null;
+        RestoreSelection();
+        PanelHeading.Text = "Add Article";
+        HeaderEntry.Text = "";
+        BodyEditor.Text = "";
+        originalTitle = "";
+        originalBody = "";
+        SaveArticleButton.Text = "Add article";
+        NewArticleButton.IsVisible = false;
+        ArticleStatus.IsVisible = false;
+        ArticleStatus.Text = "";
+    }
+
+    private void RestoreSelection()
+    {
+        updatingSelection = true;
+        try { ArticlesList.SelectedItem = Articles.FirstOrDefault(article => article.Id == selectedArticleId); }
+        finally { updatingSelection = false; }
+    }
+
+    private bool HasUnsavedChanges() =>
+        NormalizeEditorText(HeaderEntry.Text) != originalTitle
+        || NormalizeEditorText(BodyEditor.Text) != originalBody;
+
+    // Windows editors can normalize line breaks without the admin editing anything.
+    private static string NormalizeEditorText(string? text) => (text ?? "").ReplaceLineEndings("\n");
+
+    private async Task<bool> CanLeaveEditorAsync() => !HasUnsavedChanges()
+        || await DisplayAlertAsync("Discard changes?", "This article has unsaved changes.", "Discard", "Keep editing");
+
+    private void SetBusy(bool value)
+    {
+        busy = value;
+        ArticlesList.IsEnabled = !value;
+        HeaderEntry.IsEnabled = !value;
+        BodyEditor.IsEnabled = !value;
+        SaveArticleButton.IsEnabled = !value;
+        NewArticleButton.IsEnabled = !value;
     }
 
     private async void OnPublishArticleClicked(object sender, EventArgs e)
     {
-        if (sender is not Button button ||
+        if (busy || changingArticle || sender is not ImageButton button ||
             button.CommandParameter is not Article article)
             return;
 
         try
         {
-            await reportService.SetArticlePublishedAsync(
+            SetBusy(true);
+            var updated = await reportService.SetArticlePublishedAsync(
                 article.Id, !article.IsPublished);
 
-            await LoadArticlesAsync();
+            ShowArticles(Articles.Select(item => item.Id == updated.Id ? updated : item).ToList());
         }
         catch (Exception ex)
         {
             await DisplayAlert("Update Failed", ex.Message, "OK");
         }
+        finally { SetBusy(false); }
     }
 
     private async void OnDeleteArticleClicked(object sender, EventArgs e)
     {
-        if (sender is not Button button ||
+        if (busy || changingArticle || sender is not ImageButton button ||
             button.CommandParameter is not Article article)
             return;
 
@@ -157,11 +263,12 @@ public partial class ArticlePage : ContentPage
 
         if (!confirm) return;
 
-         try
+        try
         {
+            SetBusy(true);
             await reportService.DeleteArticleAsync(article.Id);
 
-            await LoadArticlesAsync();
+            ShowArticles(Articles.Where(item => item.Id != article.Id).ToList());
 
             await DisplayAlert(
                 "Success",
@@ -175,23 +282,12 @@ public partial class ArticlePage : ContentPage
                 ex.Message,
                 "OK");
         }
-    }
-
-    private async void OnOpenArticleClicked(object sender, EventArgs e)
-    {
-        if (sender is not Button button ||
-            button.CommandParameter is not Article article)
-            return;
-
-        await DisplayAlert(
-            article.Title,
-            article.Body,
-            "Close");
+        finally { SetBusy(false); }
     }
 
     private async void OnDownloadArticleClicked(object sender, EventArgs e)
     {
-        if (sender is not Button button ||
+        if (sender is not ImageButton button ||
             button.CommandParameter is not Article article)
             return;
 

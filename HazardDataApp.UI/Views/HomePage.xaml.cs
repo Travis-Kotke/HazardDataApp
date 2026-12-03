@@ -238,6 +238,6 @@ public partial class HomePage : ContentPage
             Grid.SetRow(ReportsPanel, wide ? 0 : 1);
         }
         FiltersScroll.HeightRequest = wide ? -1 : Math.Min(260, BodyGrid.Height * 0.45);
-        TableGrid.WidthRequest = Math.Max(680, wide ? BodyGrid.Width - 402 : BodyGrid.Width - 2);
+        TableGrid.WidthRequest = Math.Max(680, wide ? BodyGrid.Width - 400 : BodyGrid.Width - 2);
     }
 }

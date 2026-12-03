@@ -1,8 +1,17 @@
 # HazardDataApp
 
 .NET 10 MAUI Android and Windows admin companion to the student safety app.
-Home lists and filters reports. Add Article provides an in-memory article editor/list.
-Quick Stats shows demo summaries, recent incidents, and a seven-day trend.
+The app opens on a full-page admin login screen. After sign-in, Home lists and
+filters reports, Article manages safety articles, and Stats summarizes reports.
+On Article, select a row to edit its title and contents in the right-hand panel.
+Save changes updates that article in Supabase without changing its publication
+status or creation date. New article opens a blank creation form. Switching
+articles or choosing New article asks before discarding unsaved changes. The
+three row buttons publish/unpublish, download, or delete the article; selecting
+a row does not save anything until Save changes is pressed.
+Home and Article follow the Stats page's blue-gray, white-card, and teal palette.
+Shared card, field, and button styles are defined in `HazardDataApp.UI/App.xaml`
+with explicit colors so controls remain readable in both Windows themes.
 See [FILES.md](FILES.md) for every created file, including copied platform files/assets.
 
 ```text
@@ -19,14 +28,34 @@ HazardDataApp.sln
        Supabase
 ```
 
-UI references only BusinessLogic. Home uses the database-backed `IReportService`
-registered by `AddHazardBusinessLogic()`. Quick Stats alone uses `DemoReportService`
-to show sample statistics, marked by a `DEMO DATA` badge. In `MauiProgram.cs`,
-replace the `QuickStatsPage` factory registration with
-`builder.Services.AddSingleton<QuickStatsPage>();` to use the real report service.
-Then remove the demo service registration, `DEMO DATA` badge from
-`QuickStatsPage.xaml`, and `UI/Services/DemoReportService.cs`. `IReportService` and
-`IReportRepository` allow replacement implementations.
+UI references only BusinessLogic. `IAuthService` validates sign-in and admin
+access; `IAuthRepository` handles Supabase authentication inside Database. Reports
+and authentication share one initialized Supabase client, so report queries use
+the signed-in session. `IReportService` and `IReportRepository` handle report and
+article data. Services are registered through `AddHazardBusinessLogic()`.
+
+## Admin login
+
+Sign in using the email and password of an existing Supabase Auth administrator.
+The account must have the boolean `is_admin: true` in its server-managed
+`app_metadata`, matching the existing reports RLS policy. A signed-in non-admin
+is signed out of this app and remains on the login screen. No signup or role
+assignment is performed by the app, and no policy changes are required.
+
+Login fills the startup window with no report tabs. Successful admin sign-in
+replaces it with AppShell, which opens Home as its first declared tab. There is
+no back-navigation path from Home to a populated login form. Passwords are masked
+and cleared after each attempt; they are never saved or logged. This first pass
+requires sign-in on each app launch and does not persist sessions between runs.
+The admin header includes Log out on every tab. It signs out this app's session
+and replaces the entire Shell with a fresh login page. Screens are created anew
+on the next login so report data, filters, and selections are not reused across
+users. If sign-out fails, the app reports the failure instead of claiming success.
+
+To verify with real credentials, run the Windows or Android app and sign in
+locally. Confirm that an admin sees the reports allowed by its RLS policy. Invalid
+credentials or a non-admin account must remain on login. Do not put passwords in
+source files, shared configuration, or tests.
 
 ## Supabase setup
 
@@ -42,14 +71,9 @@ For an optional local override (for example, a different development project):
 2. Replace the placeholders with your alternate URL and publishable/anon key.
    This local file is ignored by Git and takes precedence over the shared defaults.
 
-Quick Stats continues to show demo data until its page registration is switched
-to the real report service.
-
 Use the existing `public.reports` schema. Counts include only rows visible to
-   the current Supabase role through row level security (RLS). Authentication is
-   outside this skeleton: if the existing policies require an authenticated admin,
-   the team must connect its admin sign-in/session before protected data is visible.
-   Keep existing protections; do not enable anonymous access to private reports.
+the signed-in Supabase role through row level security (RLS). Keep existing
+protections; do not enable anonymous access to private reports.
 
 The report timestamps are mapped as `DateTime` because the supplied schema says
 `timestamp`; nullable floor/date_resolved are preserved. Severity and floor remain
