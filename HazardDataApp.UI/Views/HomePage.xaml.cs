@@ -48,11 +48,30 @@ public partial class HomePage : ContentPage
             return;
         }
 
-        var selectedReports = selectedRows.Where(report => !report.IsFlagged).ToList();
-        var excludedFlaggedCount = selectedRows.Count - selectedReports.Count;
+        var flaggedCount = selectedRows.Count(report => report.IsFlagged);
+        var includeFlaggedReports = false;
+        if (flaggedCount > 0)
+        {
+            var includeFlaggedOption = $"Include {flaggedCount} flagged report(s)";
+            const string excludeFlaggedOption = "Exclude flagged reports";
+            var flaggedChoice = await DisplayActionSheetAsync(
+                "Flagged reports selected",
+                "Cancel",
+                null,
+                includeFlaggedOption,
+                excludeFlaggedOption);
+            if (flaggedChoice == "Cancel" || flaggedChoice is null) return;
+            if (flaggedChoice != includeFlaggedOption && flaggedChoice != excludeFlaggedOption) return;
+            includeFlaggedReports = flaggedChoice == includeFlaggedOption;
+        }
+
+        var selectedReports = includeFlaggedReports
+            ? selectedRows
+            : selectedRows.Where(report => !report.IsFlagged).ToList();
+        var excludedFlaggedCount = includeFlaggedReports ? 0 : flaggedCount;
         if (selectedReports.Count == 0)
         {
-            StatusLabel.Text = "Flagged reports aren't included in exports. Select at least one unflagged report.";
+            StatusLabel.Text = "No report was exported because all selected reports were flagged and excluded.";
             return;
         }
 
