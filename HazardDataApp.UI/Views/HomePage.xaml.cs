@@ -38,13 +38,21 @@ public partial class HomePage : ContentPage
 
     private async void OnExportClicked(object? sender, EventArgs e)
     {
-        var selectedReports = visibleRows
+        var selectedRows = visibleRows
             .Where(row => row.IsSelected)
             .Select(row => row.Report)
             .ToList();
-        if (selectedReports.Count == 0)
+        if (selectedRows.Count == 0)
         {
             StatusLabel.Text = "Select one or more table rows before exporting.";
+            return;
+        }
+
+        var selectedReports = selectedRows.Where(report => !report.IsFlagged).ToList();
+        var excludedFlaggedCount = selectedRows.Count - selectedReports.Count;
+        if (selectedReports.Count == 0)
+        {
+            StatusLabel.Text = "Flagged reports aren't included in exports. Select at least one unflagged report.";
             return;
         }
 
@@ -61,7 +69,9 @@ public partial class HomePage : ContentPage
                 Title = $"Hazard reports ({selectedReports.Count})",
                 File = new ShareFile(filePath)
             });
-            StatusLabel.Text = $"Exported {selectedReports.Count} selected report(s).";
+            StatusLabel.Text = excludedFlaggedCount > 0
+                ? $"Exported {selectedReports.Count} unflagged report(s); excluded {excludedFlaggedCount} flagged report(s)."
+                : $"Exported {selectedReports.Count} selected report(s).";
         }
         catch (Exception ex)
         {

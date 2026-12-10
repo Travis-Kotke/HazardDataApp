@@ -115,6 +115,8 @@ The homepage follows the team's table-and-filter sketch. It loads reports throug
 severity, resolved status, and public-only filtering (`is_published`). Reports sort
 newest first. Clear filters restores all loaded reports; Refresh reloads Supabase.
 The filter panel moves above the horizontally scrollable table on small screens.
+Select one or more table rows and use Export to share them as CSV or Excel files;
+flagged reports are excluded from both formats.
 
 Flag/Unflag is wired to mark a suspicious report without resolving it, but its
 buttons are disabled because the current schema has no flag column. Before
