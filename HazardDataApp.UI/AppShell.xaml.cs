@@ -34,7 +34,7 @@ public partial class AppShell : Shell
         }
         catch (Exception)
         {
-            await DisplayAlertAsync("Couldn't log out", "Check your connection and try again.", "OK");
+            await AppDialogs.AlertAsync(this, "Couldn't log out", "Check your connection and try again.", "OK");
         }
         finally
         {

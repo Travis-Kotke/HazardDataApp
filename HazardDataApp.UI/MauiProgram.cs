@@ -1,6 +1,7 @@
 using HazardDataApp.BusinessLogic;
 using HazardDataApp.BusinessLogic.Services;
 using HazardDataApp.UI.Views;
+using Microsoft.Maui.LifecycleEvents;
 
 #if MAUI_DEVFLOW
 using Microsoft.Maui.DevFlow.Agent;
@@ -14,6 +15,12 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
+#if WINDOWS
+        // Unpackaged Windows previews also need the icon set on the native window.
+        builder.ConfigureLifecycleEvents(events => events.AddWindows(windows =>
+            windows.OnWindowCreated(window => window.AppWindow.SetIcon(
+                Path.Combine(AppContext.BaseDirectory, "uwo_hazards.ico")))));
+#endif
 #if MAUI_DEVFLOW
         builder.AddMauiDevFlowAgent();
 #endif

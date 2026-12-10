@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="HazardDataApp.UI.Views.AppDialogPage"
+             BackgroundColor="#660F243A" SizeChanged="OnDialogSizeChanged">
+    <Grid Padding="24">
+        <Border Style="{StaticResource AdminCardStyle}" Padding="28" MaximumWidthRequest="540"
+                HorizontalOptions="Fill" VerticalOptions="Center">
+            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="20">
+                <Label x:Name="HeadingLabel" FontSize="22" FontAttributes="Bold" TextColor="#172B4D"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <ScrollView Grid.Row="1" x:Name="BodyScroll" MaximumHeightRequest="360">
+                    <VerticalStackLayout Spacing="14">
+                        <Label x:Name="MessageLabel" FontSize="15" TextColor="#526579" LineBreakMode="WordWrap" />
+                        <VerticalStackLayout x:Name="ChoicesLayout" Spacing="10" IsVisible="False" />
+                    </VerticalStackLayout>
+                </ScrollView>
+                <HorizontalStackLayout Grid.Row="2" Spacing="10" HorizontalOptions="End">
+                    <Button x:Name="CancelButton" IsVisible="False" Clicked="OnCancelClicked"
+                            Style="{StaticResource AdminSecondaryButtonStyle}" MinimumWidthRequest="100" />
+                    <Button x:Name="AcceptButton" Clicked="OnAcceptClicked"
+                            Style="{StaticResource AdminPrimaryButtonStyle}" MinimumWidthRequest="100" />
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

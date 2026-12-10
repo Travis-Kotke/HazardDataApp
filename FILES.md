@@ -41,6 +41,7 @@ Source files and copied assets added for the project skeleton (build outputs are
 - `HazardDataApp.UI/Platforms/iOS/Resources/PrivacyInfo.xcprivacy`
 - `HazardDataApp.UI/Properties/launchSettings.json`
 - `HazardDataApp.UI/Resources/AppIcon/appicon.svg`
+- `HazardDataApp.UI/Resources/AppIcon/uwo_hazards.png` — UWO Hazards app icon.
 - `HazardDataApp.UI/Resources/AppIcon/appiconfg.svg`
 - `HazardDataApp.UI/Resources/Fonts/OpenSans-Regular.ttf`
 - `HazardDataApp.UI/Resources/Fonts/OpenSans-Semibold.ttf`
@@ -84,3 +85,6 @@ Login branch additions:
 - `HazardDataApp.UI/Resources/Images/article_unpublish.svg`
 - `HazardDataApp.UI/Resources/Images/article_download.svg`
 - `HazardDataApp.UI/Resources/Images/article_delete.svg`
+- `HazardDataApp.UI/Views/AppDialogPage.xaml`
+- `HazardDataApp.UI/Views/AppDialogPage.xaml.cs`
+- `HazardDataApp.UI/Views/AppDialogs.cs`
