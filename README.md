@@ -124,8 +124,10 @@ enabling and testing them, run `sql/add_report_flag.sql` to add
 Existing admin SELECT/UPDATE policies must allow the action. Failed writes leave
 the displayed report unchanged; the app does not change policies or run SQL.
 
-Type filtering is disabled pending confirmation of the new column and category
-values. Resolve/Reopen buttons are disabled pending confirmation of how the team
+Location filtering replaces the unused Type control. Choices come from the
+loaded report locations, with All locations to remove the restriction. It works
+together with the other filters and is reset by Clear filters. No new database
+column is required. Resolve/Reopen buttons are disabled pending confirmation of how the team
 wants `date_resolved` handled. Resolved-status filtering already works.
 
 After integrating the latest main, Android and Windows builds pass with no

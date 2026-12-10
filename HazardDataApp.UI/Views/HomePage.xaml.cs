@@ -14,11 +14,16 @@ public partial class HomePage : ContentPage
     private bool busy;
     private bool loaded;
     private bool wideLayout;
+    private List<string> locations = [];
+    private string? selectedLocation;
+    private bool updatingLocations;
 
     public HomePage(IReportService reportService)
     {
         InitializeComponent();
         this.reportService = reportService;
+        LocationPicker.Items.Add("All locations");
+        LocationPicker.SelectedIndex = 0;
         SeverityPicker.ItemsSource = new[] { "All severities", "Low", "Intermediate", "High" };
         ResolutionPicker.ItemsSource = new[] { "All reports", "Unresolved", "Resolved" };
         SeverityPicker.SelectedIndex = 0;
@@ -77,6 +82,7 @@ public partial class HomePage : ContentPage
         try
         {
             reports = await reportService.GetReportsAsync();
+            UpdateLocations();
             loaded = true;
             ApplyFilters();
         }
@@ -96,6 +102,38 @@ public partial class HomePage : ContentPage
         if (ready && loaded) ApplyFilters();
     }
 
+    private void UpdateLocations()
+    {
+        locations = reports
+            .Select(report => (report.Location ?? "").Trim())
+            .Where(location => location.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(location => location, StringComparer.OrdinalIgnoreCase).ToList();
+
+        // Populate from all loaded reports, so other filters don't remove location choices.
+        if (selectedLocation is not null && !locations.Contains(selectedLocation, StringComparer.OrdinalIgnoreCase))
+            selectedLocation = null;
+        updatingLocations = true;
+        try
+        {
+            // Use the same native dropdown as the other filters, with explicit items.
+            LocationPicker.Items.Clear();
+            LocationPicker.Items.Add("All locations");
+            foreach (var location in locations) LocationPicker.Items.Add(location);
+            var selectedIndex = selectedLocation is null ? -1 : locations.FindIndex(location =>
+                string.Equals(location, selectedLocation, StringComparison.OrdinalIgnoreCase));
+            LocationPicker.SelectedIndex = selectedIndex + 1;
+        }
+        finally { updatingLocations = false; }
+    }
+
+    private void OnLocationChanged(object? sender, EventArgs e)
+    {
+        if (!ready || updatingLocations) return;
+        selectedLocation = LocationPicker.SelectedIndex > 0 ? LocationPicker.SelectedItem as string : null;
+        if (loaded) ApplyFilters();
+    }
+
     private void OnDateRangeChanged(object? sender, ToggledEventArgs e)
     {
         if (!ready) return;
@@ -108,6 +146,8 @@ public partial class HomePage : ContentPage
     {
         ready = false;
         TitleEntry.Text = "";
+        selectedLocation = null;
+        LocationPicker.SelectedIndex = 0;
         SeverityPicker.SelectedIndex = 0;
         ResolutionPicker.SelectedIndex = 0;
         PublishedSwitch.IsToggled = false;
@@ -125,6 +165,7 @@ public partial class HomePage : ContentPage
             var filter = new ReportFilter
             {
                 Title = TitleEntry.Text ?? "",
+                Location = selectedLocation,
                 Severity = SeverityPicker.SelectedIndex > 0 ? (string)SeverityPicker.SelectedItem : null,
                 IsResolved = ResolutionPicker.SelectedIndex switch { 1 => false, 2 => true, _ => null },
                 PublishedOnly = PublishedSwitch.IsToggled,

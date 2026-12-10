@@ -80,9 +80,10 @@
                                 </Grid>
                             </VerticalStackLayout>
                             <VerticalStackLayout Spacing="6">
-                                <Label Text="Type" FontAttributes="Bold" />
+                                <Label Text="Location" FontAttributes="Bold" />
                                 <Border Style="{StaticResource FilterField}">
-                                    <Picker Title="Types pending" IsEnabled="False" />
+                                    <Picker x:Name="LocationPicker" SelectedIndexChanged="OnLocationChanged"
+                                            SemanticProperties.Description="Filter reports by location" />
                                 </Border>
                             </VerticalStackLayout>
                             <VerticalStackLayout Spacing="6">
