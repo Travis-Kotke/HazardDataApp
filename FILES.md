@@ -84,3 +84,6 @@ Login branch additions:
 - `HazardDataApp.UI/Resources/Images/article_unpublish.svg`
 - `HazardDataApp.UI/Resources/Images/article_download.svg`
 - `HazardDataApp.UI/Resources/Images/article_delete.svg`
+- `HazardDataApp.UI/Views/AppDialogPage.xaml`
+- `HazardDataApp.UI/Views/AppDialogPage.xaml.cs`
+- `HazardDataApp.UI/Views/AppDialogs.cs`

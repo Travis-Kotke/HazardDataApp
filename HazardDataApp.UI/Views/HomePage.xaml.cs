@@ -52,7 +52,7 @@ public partial class HomePage : ContentPage
             return;
         }
 
-        var format = await DisplayActionSheetAsync("Choose an export format", "Cancel", null, "CSV (.csv)", "Excel (.xlsx)");
+        var format = await AppDialogs.ChooseAsync(this, "Choose an export format", "CSV (.csv)", "Excel (.xlsx)");
         if (format is not ("CSV (.csv)" or "Excel (.xlsx)")) return;
 
         try
@@ -190,15 +190,15 @@ public partial class HomePage : ContentPage
         }
     }
 
-    private void OnToggleSelectionClicked(object? sender, EventArgs e)
+    private void OnSelectionCheckedChanged(object? sender, CheckedChangedEventArgs e)
     {
-        if (busy || sender is not Button { BindingContext: ReportRow row }
+        if (busy || sender is not CheckBox { BindingContext: ReportRow row }
             || !visibleRows.Contains(row))
             return;
 
-        row.IsSelected = !row.IsSelected;
+        row.IsSelected = e.Value;
         var selectedCount = visibleRows.Count(visibleRow => visibleRow.IsSelected);
-        StatusLabel.Text = $"{selectedCount} report(s) highlighted.";
+        StatusLabel.Text = $"{selectedCount} report(s) selected.";
     }
 
     private async void OnFlagClicked(object? sender, EventArgs e)

@@ -113,17 +113,17 @@
             <Grid Grid.Row="1" x:Name="ReportsPanel" RowDefinitions="Auto,*" RowSpacing="8">
                 <VerticalStackLayout Spacing="2">
                     <Label x:Name="ResultsLabel" Text="Hazard reports" FontSize="20" FontAttributes="Bold" TextColor="#172B4D" />
-                    <Label Text="Use Select on a row to highlight it. Left-click Flag/Unflag or Resolve/Reopen to update a report."
+                    <Label Text="Use the checkboxes to select reports for export. Flag/Unflag and Resolve/Reopen update a report."
                            FontSize="12" TextColor="#526579" />
                 </VerticalStackLayout>
                 <Border Grid.Row="1" Style="{StaticResource AdminCardStyle}" Padding="0">
                     <ScrollView Orientation="Horizontal">
                         <Grid x:Name="TableGrid" WidthRequest="680" RowDefinitions="Auto,*">
-                            <Grid Padding="14,12" ColumnDefinitions="*,100,70,230" ColumnSpacing="8" BackgroundColor="#F3F7FB">
-                                <Label Text="Incident" FontAttributes="Bold" TextColor="#26364A" />
-                                <Label Grid.Column="1" Text="Severity" FontAttributes="Bold" TextColor="#26364A" />
-                                <Label Grid.Column="2" Text="Public?" FontAttributes="Bold" TextColor="#26364A" />
-                                <Label Grid.Column="3" Text="Actions" FontAttributes="Bold" TextColor="#26364A" />
+                            <Grid Padding="14,12" ColumnDefinitions="44,*,100,70,150" ColumnSpacing="8" BackgroundColor="#F3F7FB">
+                                <Label Grid.Column="1" Text="Incident" FontAttributes="Bold" TextColor="#26364A" />
+                                <Label Grid.Column="2" Text="Severity" FontAttributes="Bold" TextColor="#26364A" />
+                                <Label Grid.Column="3" Text="Public?" FontAttributes="Bold" TextColor="#26364A" />
+                                <Label Grid.Column="4" Text="Actions" FontAttributes="Bold" TextColor="#26364A" />
                             </Grid>
                             <CollectionView Grid.Row="1" x:Name="ReportsList" SelectionMode="None">
                                 <CollectionView.EmptyView>
@@ -131,15 +131,20 @@
                                 </CollectionView.EmptyView>
                                 <CollectionView.ItemTemplate>
                                     <DataTemplate x:DataType="views:ReportRow">
-                                        <Grid Padding="14" ColumnDefinitions="*,100,70,230" ColumnSpacing="8" BackgroundColor="{Binding Background}">
-                                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                        <Grid Padding="14" ColumnDefinitions="44,*,100,70,150" ColumnSpacing="8" BackgroundColor="{Binding Background}">
+                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" CheckedChanged="OnSelectionCheckedChanged"
+                                                      Color="#087E8B" WidthRequest="44" HeightRequest="44"
+                                                      MinimumWidthRequest="0" MinimumHeightRequest="0"
+                                                      HorizontalOptions="Start" VerticalOptions="Center"
+                                                      SemanticProperties.Description="{Binding Report.Title, StringFormat='Select report: {0}'}" />
+                                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                                                 <Label Text="{Binding Report.Title}" FontAttributes="Bold" TextColor="#26364A" MaxLines="2" />
                                                 <Label Text="{Binding Report.Location}" FontSize="12" TextColor="#66788A" />
                                                 <Label Text="{Binding Report.DateReported, StringFormat='{0:MMM d, yyyy}'}" FontSize="12" TextColor="#66788A" />
                                             </VerticalStackLayout>
-                                            <Label Grid.Column="1" Text="{Binding Report.Severity}" TextColor="{Binding SeverityColor}" VerticalOptions="Center" />
-                                            <Label Grid.Column="2" Text="{Binding PublicLabel}" TextColor="#26364A" VerticalOptions="Center" />
-                                            <Grid Grid.Column="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                            <Label Grid.Column="2" Text="{Binding Report.Severity}" TextColor="{Binding SeverityColor}" VerticalOptions="Center" />
+                                            <Label Grid.Column="3" Text="{Binding PublicLabel}" TextColor="#26364A" VerticalOptions="Center" />
+                                            <Grid Grid.Column="4" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalOptions="Center">
                                                 <ImageButton Source="report_flag.png" Clicked="OnFlagClicked"
                                                              WidthRequest="{OnPlatform Default=44, WinUI=36}" HeightRequest="{OnPlatform Default=44, WinUI=36}"
                                                              MinimumWidthRequest="0" MinimumHeightRequest="0" Padding="8"
@@ -153,11 +158,6 @@
                                                             HeightRequest="32" MinimumHeightRequest="0" MinimumWidthRequest="0"
                                                             BackgroundColor="#E8F3F5" TextColor="#087E8B" CornerRadius="6" />
                                                 </VerticalStackLayout>
-                                                <Button Grid.Column="2" Text="{Binding SelectionAction}" Clicked="OnToggleSelectionClicked"
-                                                        FontSize="12" Padding="8,2" HeightRequest="32" WidthRequest="72"
-                                                        MinimumHeightRequest="0" MinimumWidthRequest="0"
-                                                        BackgroundColor="{Binding SelectionColor}" TextColor="{Binding SelectionTextColor}"
-                                                        CornerRadius="6" ToolTipProperties.Text="{Binding SelectionAction}" />
                                             </Grid>
                                         </Grid>
                                     </DataTemplate>
