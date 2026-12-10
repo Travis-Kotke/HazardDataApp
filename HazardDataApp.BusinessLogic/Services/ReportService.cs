@@ -20,6 +20,12 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
         return MapReport(await repository.SetFlaggedAsync(id, isFlagged));
     }
 
+    public async Task<Report> SetResolvedAsync(int id, bool isResolved)
+    {
+        if (id <= 0) throw new ArgumentException("A valid report is required.", nameof(id));
+        return MapReport(await repository.SetResolvedAsync(id, isResolved));
+    }
+
     private static Report MapReport(ReportRecord report) => new(
             report.Id, report.Title, report.Description, report.Severity, report.Location,
             report.IsInside, report.Floor, report.ReportedBy, report.DateReported,

@@ -116,25 +116,28 @@ severity, resolved status, and public-only filtering (`is_published`). Reports s
 newest first. Clear filters restores all loaded reports; Refresh reloads Supabase.
 The filter panel moves above the horizontally scrollable table on small screens.
 
-Flag/Unflag is wired to mark a suspicious report without resolving it, but its
-buttons are disabled because the current schema has no flag column. Before
-enabling and testing them, run `sql/add_report_flag.sql` to add
+Flag/Unflag marks a suspicious report without resolving it. Run
+`sql/add_report_flag.sql` before using it to add
 `is_flagged boolean not null default false`. The existing publication column is
 `is_published boolean`.
-Existing admin SELECT/UPDATE policies must allow the action. Failed writes leave
-the displayed report unchanged; the app does not change policies or run SQL.
+Resolve/Reopen updates `is_resolved`; resolving records the current UTC time in
+`date_resolved`, and reopening clears it. Existing admin SELECT/UPDATE policies
+must allow these actions. Failed writes leave the displayed report unchanged;
+the app does not change policies or run SQL. Each report row has a separate
+Select/Selected button for highlighting, independent of the flag and
+Resolve/Reopen actions.
 
 Location filtering replaces the unused Type control. Choices come from the
 loaded report locations, with All locations to remove the restriction. It works
 together with the other filters and is reset by Clear filters. No new database
-column is required. Resolve/Reopen buttons are disabled pending confirmation of how the team
-wants `date_resolved` handled. Resolved-status filtering already works.
+column is required. Resolved-status filtering works alongside Location filtering
+and the report action buttons described above.
 
 After integrating the latest main, Android and Windows builds pass with no
-errors. Add Article has existing obsolete `DisplayAlert` warnings. Ten temporary
-integration checks passed for real report mapping/filtering, inclusive dates,
-statistics/trends, demo isolation, flag delegation, and invalid input handling.
-Live reads/writes and screen testing still require backend setup/device testing.
+errors; existing warnings remain. Twelve isolated integration checks passed for
+location filtering, flag and resolution updates, selection preservation, UI
+notifications, clearing filters, and invalid report IDs. These checks use a fake
+repository; live admin interactions still require testing in the running app.
 
 ## Proposed articles table
 
