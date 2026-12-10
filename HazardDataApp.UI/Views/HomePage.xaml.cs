@@ -9,7 +9,6 @@ public partial class HomePage : ContentPage
     private readonly IReportService reportService;
     private IReadOnlyList<Report> reports = [];
     private List<ReportRow> visibleRows = [];
-    private ReportRow? selectionAnchor;
     private bool ready;
     private bool busy;
     private bool loaded;
@@ -162,18 +161,16 @@ public partial class HomePage : ContentPage
             };
             var filtered = filter.Apply(reports);
             visibleRows = filtered.Select((report, index) => new ReportRow(report, index)).ToList();
-            selectionAnchor = null;
             ReportsList.ItemsSource = visibleRows;
             ResultsLabel.Text = $"Hazard reports ({filtered.Count} of {reports.Count})";
             EmptyLabel.Text = reports.Count == 0
                 ? "No reports are available to your account yet."
                 : "No matching reports. Try changing or clearing your filters.";
-            StatusLabel.Text = "Click rows to select or clear them. Shift-click another row to select a range.";
+            StatusLabel.Text = "Reports loaded.";
         }
         catch (ArgumentException ex)
         {
             visibleRows = [];
-            selectionAnchor = null;
             ReportsList.ItemsSource = Array.Empty<ReportRow>();
             ResultsLabel.Text = "Invalid date range";
             EmptyLabel.Text = ex.Message;
@@ -181,46 +178,16 @@ public partial class HomePage : ContentPage
         }
     }
 
-    private void OnReportSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void OnToggleSelectionClicked(object? sender, EventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not ReportRow row) return;
+        if (busy || sender is not Button { BindingContext: ReportRow row }
+            || !visibleRows.Contains(row))
+            return;
 
-        var shiftPressed = IsShiftPressed();
-        var rowIndex = visibleRows.IndexOf(row);
-        var anchorIndex = selectionAnchor is null ? -1 : visibleRows.IndexOf(selectionAnchor);
-        if (rowIndex < 0) return;
-
-        if (shiftPressed && anchorIndex >= 0 && rowIndex >= 0)
-        {
-            var first = Math.Min(anchorIndex, rowIndex);
-            var last = Math.Max(anchorIndex, rowIndex);
-            for (var index = 0; index < visibleRows.Count; index++)
-                visibleRows[index].IsSelected = index >= first && index <= last;
-        }
-        else
-        {
-            row.IsSelected = !row.IsSelected;
-            selectionAnchor = row;
-        }
-
+        row.IsSelected = !row.IsSelected;
         var selectedCount = visibleRows.Count(visibleRow => visibleRow.IsSelected);
-        StatusLabel.Text = $"{selectedCount} report(s) selected. Shift-click another row to select a range.";
-        ReportsList.SelectedItem = null;
+        StatusLabel.Text = $"{selectedCount} report(s) highlighted.";
     }
-
-    private static bool IsShiftPressed()
-    {
-#if WINDOWS
-        return (GetAsyncKeyState(0x10) & 0x8000) != 0;
-#else
-        return false;
-#endif
-    }
-
-#if WINDOWS
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern short GetAsyncKeyState(int virtualKey);
-#endif
 
     private async void OnFlagClicked(object? sender, EventArgs e)
     {
@@ -231,13 +198,38 @@ public partial class HomePage : ContentPage
         {
             var updated = await reportService.SetFlaggedAsync(row.Report.Id, !row.Report.IsFlagged);
             reports = reports.Select(report => report.Id == updated.Id ? updated : report).ToList();
-            ApplyFilters();
+            row.UpdateReport(updated);
             StatusLabel.Text = updated.IsFlagged ? "Report flagged for review." : "Report flag removed.";
         }
         catch (Exception ex)
         {
             StatusLabel.Text = ex is InvalidOperationException ? ex.Message
                 : "Couldn't save the flag. Try again, or check your report update permissions.";
+        }
+        finally { SetBusy(false); }
+    }
+
+    private async void OnResolutionClicked(object? sender, EventArgs e)
+    {
+        if (busy || sender is not Button { BindingContext: ReportRow row }) return;
+        var isResolved = !row.Report.IsResolved;
+        SetBusy(true);
+        StatusLabel.Text = isResolved ? "Resolving report..." : "Reopening report...";
+        try
+        {
+            var updated = await reportService.SetResolvedAsync(row.Report.Id, isResolved);
+            reports = reports.Select(report => report.Id == updated.Id ? updated : report).ToList();
+            if ((ResolutionPicker.SelectedIndex == 1 && updated.IsResolved)
+                || (ResolutionPicker.SelectedIndex == 2 && !updated.IsResolved))
+                ApplyFilters();
+            else
+                row.UpdateReport(updated);
+            StatusLabel.Text = updated.IsResolved ? "Report resolved." : "Report reopened.";
+        }
+        catch (Exception ex)
+        {
+            StatusLabel.Text = ex is InvalidOperationException ? ex.Message
+                : "Couldn't update the report status. Try again, or check your report update permissions.";
         }
         finally { SetBusy(false); }
     }

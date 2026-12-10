@@ -6,6 +6,7 @@ public interface IReportRepository
 {
     Task<IReadOnlyList<ReportRecord>> GetAllAsync();
     Task<ReportRecord> SetFlaggedAsync(int id, bool isFlagged);
+    Task<ReportRecord> SetResolvedAsync(int id, bool isResolved);
     Task<IReadOnlyList<ArticleRecord>> GetArticlesAsync();
     Task<ArticleRecord> AddArticleAsync(string title, string body);
     Task<ArticleRecord> UpdateArticleAsync(long id, string title, string body);

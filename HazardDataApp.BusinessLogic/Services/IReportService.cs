@@ -6,6 +6,7 @@ public interface IReportService
 {
     Task<IReadOnlyList<Report>> GetReportsAsync();
     Task<Report> SetFlaggedAsync(int id, bool isFlagged);
+    Task<Report> SetResolvedAsync(int id, bool isResolved);
     Task<ReportStatistics> GetStatisticsAsync();
     Task<QuickStatsData> GetQuickStatsAsync(int? numberOfDays = null);
     Task<IReadOnlyList<Article>> GetArticlesAsync();

@@ -16,6 +16,18 @@ internal sealed class ReportRepository(SupabaseConnection connection) : IReportR
             ?? throw new InvalidOperationException("The report could not be updated. It may have been removed, or your account may not have permission.");
     }
 
+    public async Task<ReportRecord> SetResolvedAsync(int id, bool isResolved)
+    {
+        var client = await connection.GetClientAsync();
+        var response = await client.From<ReportRecord>()
+            .Where(report => report.Id == id)
+            .Set(report => report.IsResolved, isResolved)
+            .Set(report => report.DateResolved, isResolved ? DateTime.UtcNow : null)
+            .Update();
+        return response.Models.SingleOrDefault()
+            ?? throw new InvalidOperationException("The report status could not be updated. It may have been removed, or your account may not have permission.");
+    }
+
     public async Task<IReadOnlyList<ReportRecord>> GetAllAsync()
     {
         var client = await connection.GetClientAsync();
