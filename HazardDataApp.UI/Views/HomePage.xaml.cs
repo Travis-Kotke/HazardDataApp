@@ -42,13 +42,38 @@ public partial class HomePage : ContentPage
 
     private async void OnExportClicked(object? sender, EventArgs e)
     {
-        var selectedReports = visibleRows
+        var selectedRows = visibleRows
             .Where(row => row.IsSelected)
             .Select(row => row.Report)
             .ToList();
-        if (selectedReports.Count == 0)
+        if (selectedRows.Count == 0)
         {
             StatusLabel.Text = "Select one or more table rows before exporting.";
+            return;
+        }
+
+        var flaggedCount = selectedRows.Count(report => report.IsFlagged);
+        var includeFlaggedReports = false;
+        if (flaggedCount > 0)
+        {
+            var includeFlaggedOption = $"Include {flaggedCount} flagged report(s)";
+            const string excludeFlaggedOption = "Exclude flagged reports";
+            var flaggedChoice = await AppDialogs.ChooseAsync(this,
+                "Flagged reports selected",
+                includeFlaggedOption,
+                excludeFlaggedOption);
+            if (flaggedChoice == "Cancel" || flaggedChoice is null) return;
+            if (flaggedChoice != includeFlaggedOption && flaggedChoice != excludeFlaggedOption) return;
+            includeFlaggedReports = flaggedChoice == includeFlaggedOption;
+        }
+
+        var selectedReports = includeFlaggedReports
+            ? selectedRows
+            : selectedRows.Where(report => !report.IsFlagged).ToList();
+        var excludedFlaggedCount = includeFlaggedReports ? 0 : flaggedCount;
+        if (selectedReports.Count == 0)
+        {
+            StatusLabel.Text = "No report was exported because all selected reports were flagged and excluded.";
             return;
         }
 
@@ -65,7 +90,9 @@ public partial class HomePage : ContentPage
                 Title = $"Hazard reports ({selectedReports.Count})",
                 File = new ShareFile(filePath)
             });
-            StatusLabel.Text = $"Exported {selectedReports.Count} selected report(s).";
+            StatusLabel.Text = excludedFlaggedCount > 0
+                ? $"Exported {selectedReports.Count} unflagged report(s); excluded {excludedFlaggedCount} flagged report(s)."
+                : $"Exported {selectedReports.Count} selected report(s).";
         }
         catch (Exception ex)
         {
