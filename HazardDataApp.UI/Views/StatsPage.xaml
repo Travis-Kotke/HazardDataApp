@@ -46,10 +46,42 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="16">
                 <Grid RowDefinitions="Auto,*" RowSpacing="14">
-                    <Label Text="Recent Accidents"
-                           FontSize="20"
-                           FontAttributes="Bold"
-                           TextColor="#172B4D" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Recent Accidents"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#172B4D"
+                               VerticalTextAlignment="Center" />
+                        <Border x:Name="RecentTimeSpanToggle"
+                                Grid.Column="1"
+                                WidthRequest="145"
+                                HeightRequest="38"
+                                BackgroundColor="#F3F7FB"
+                                Stroke="#CBD6E2"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="8,0,6,0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnRecentTimeSpanToggleTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label x:Name="SelectedRecentTimeSpanLabel"
+                                       Text="This Week"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#172B4D"
+                                       VerticalTextAlignment="Center" />
+                                <Label x:Name="RecentTimeSpanChevron"
+                                       Grid.Column="1"
+                                       Text="⌄"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#526579"
+                                       VerticalTextAlignment="Center"
+                                       Margin="4,0,0,2" />
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <CollectionView x:Name="RecentReportsList"
                                     Grid.Row="1"
                                     SelectionMode="Single"
@@ -79,6 +111,41 @@
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
+                    <AbsoluteLayout x:Name="RecentReportsOverlay"
+                                    Grid.RowSpan="2"
+                                    InputTransparent="True"
+                                    CascadeInputTransparent="False"
+                                    ZIndex="20">
+                        <Border x:Name="RecentTimeSpanOptionsPanel"
+                                WidthRequest="145"
+                                HeightRequest="228"
+                                IsVisible="False"
+                                InputTransparent="False"
+                                BackgroundColor="Transparent"
+                                Stroke="#CBD6E2"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="4"
+                                AbsoluteLayout.LayoutBounds="0,42,145,228"
+                                AbsoluteLayout.LayoutFlags="None">
+                            <Grid>
+                                <Border BackgroundColor="White"
+                                        Opacity="0.9"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 7"
+                                        InputTransparent="True" />
+                                <ScrollView x:Name="RecentTimeSpanOptionsScrollView"
+                                            HeightRequest="220"
+                                            VerticalOptions="Fill"
+                                            BackgroundColor="Transparent"
+                                            Orientation="Vertical"
+                                            VerticalScrollBarVisibility="Always"
+                                            HorizontalScrollBarVisibility="Never">
+                                    <VerticalStackLayout x:Name="RecentTimeSpanOptionsLayout" Spacing="2" />
+                                </ScrollView>
+                            </Grid>
+                        </Border>
+                    </AbsoluteLayout>
                 </Grid>
             </Border>
 
@@ -90,14 +157,24 @@
                     Padding="16">
                 <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="Auto,*">
                     <Grid Grid.ColumnSpan="2"
-                          ColumnDefinitions="*,Auto"
+                          ColumnDefinitions="*,Auto,Auto"
                           Margin="0,0,0,8">
                         <Label Text="Accident Trends"
                                FontSize="20"
                                FontAttributes="Bold"
                                TextColor="#172B4D"
                                VerticalTextAlignment="Center" />
-                        <AbsoluteLayout Grid.Column="1"
+                        <Button x:Name="ChartTypeButton"
+                                Grid.Column="1"
+                                Text="Bar graph"
+                                Clicked="OnChartTypeToggleClicked"
+                                Style="{StaticResource AdminSecondaryButtonStyle}"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                Padding="10,6"
+                                HeightRequest="36"
+                                Margin="0,0,8,0" />
+                        <AbsoluteLayout Grid.Column="2"
                                         WidthRequest="160"
                                         HeightRequest="38"
                                         HorizontalOptions="End"
@@ -170,7 +247,8 @@
                                         StrokeThickness="0"
                                         StrokeShape="RoundRectangle 7"
                                         InputTransparent="True" />
-                                <ScrollView HeightRequest="220"
+                                <ScrollView x:Name="TimeSpanOptionsScrollView"
+                                            HeightRequest="220"
                                             VerticalOptions="Fill"
                                             BackgroundColor="Transparent"
                                             Orientation="Vertical"
