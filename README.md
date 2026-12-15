@@ -1,15 +1,16 @@
 # HazardDataApp
 
 .NET 10 MAUI Android and Windows admin companion to the student safety app.
-The app opens on a full-page admin login screen. After sign-in, Home lists and
-filters reports, Article manages safety articles, and Stats summarizes reports.
+The app opens on a full-page admin login screen. After sign-in, the Reports tab
+lists and filters reports, Article manages safety articles, and Stats summarizes
+reports.
 On Article, select a row to edit its title and contents in the right-hand panel.
 Save changes updates that article in Supabase without changing its publication
 status or creation date. New article opens a blank creation form. Switching
 articles or choosing New article asks before discarding unsaved changes. The
 three row buttons publish/unpublish, download, or delete the article; selecting
 a row does not save anything until Save changes is pressed.
-Home and Article follow the Stats page's blue-gray, white-card, and teal palette.
+Reports and Article follow the Stats page's blue-gray, white-card, and teal palette.
 Shared card, field, and button styles are defined in `HazardDataApp.UI/App.xaml`
 with explicit colors so controls remain readable in both Windows themes.
 App-controlled alerts, confirmations, report details, and export choices share
@@ -46,8 +47,8 @@ is signed out of this app and remains on the login screen. No signup or role
 assignment is performed by the app, and no policy changes are required.
 
 Login fills the startup window with no report tabs. Successful admin sign-in
-replaces it with AppShell, which opens Home as its first declared tab. There is
-no back-navigation path from Home to a populated login form. Passwords are masked
+replaces it with AppShell, which opens Reports as its first declared tab. There is
+no back-navigation path from Reports to a populated login form. Passwords are masked
 and cleared after each attempt; they are never saved or logged. This first pass
 requires sign-in on each app launch and does not persist sessions between runs.
 The admin header includes Log out on every tab. It signs out this app's session
@@ -80,7 +81,7 @@ protections; do not enable anonymous access to private reports.
 
 The report timestamps are mapped as `DateTime` because the supplied schema says
 `timestamp`; nullable floor/date_resolved are preserved. Severity and floor remain
-strings matching the existing database values. Home supports flag/unflag updates;
+strings matching the existing database values. Reports supports flag/unflag updates;
 resolution updates are still pending team decisions.
 
 ## Build and run
@@ -96,8 +97,9 @@ dotnet build HazardDataApp.UI/HazardDataApp.UI.csproj -f net10.0-android
 The Android target requires the .NET Android workload, JDK, and Android SDK.
 Run from Visual Studio by selecting `Windows Machine` or an Android emulator.
 
-Home is Shell's first declared tab. Navigate using the tabs, or Shell routes
-`//main/home`, `//main/add-article`, and `//main/quick-stats`.
+Reports is Shell's first declared tab. Its route remains `//main/home`; navigate
+using the tabs, or Shell routes `//main/home`, `//main/add-article`, and
+`//main/quick-stats`.
 
 Quick Stats currently shows sample reports and a generated seven-day trend.
 After configuring Supabase and switching its page registration, it will use
