@@ -57,83 +57,78 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
             .ToArray();
         if (activeLocations.Length > 0)
         {
-            var locations = FormatList(activeLocations.Select(location =>
-                $"{location.Location} ({location.Count})").ToArray());
-            news.Add($"Most active locations: {locations}.");
-        }
-
-        var hazardCategories = reports
-            .Select(report => new
-            {
-                report.Location,
-                Category = PickHazardCategory(report.Description, report.Title),
-                report.DateReported
-            })
-            .Where(report => report.Category is not null)
-            .GroupBy(report => report.Category!)
-            .Select(group => new
-            {
-                Category = group.Key,
-                Count = group.Count(),
-                Locations = group
-                    .Where(report => !string.IsNullOrWhiteSpace(report.Location))
-                    .GroupBy(report => report.Location, StringComparer.OrdinalIgnoreCase)
-                    .OrderByDescending(location => location.Count())
-                    .Take(2)
-                    .Select(location => location.Key)
-                    .ToArray()
-            })
-            .OrderByDescending(group => group.Count)
-            .ThenBy(group => group.Category, StringComparer.Ordinal)
-            .FirstOrDefault();
-        if (hazardCategories is not null)
-        {
-            var outsideLocation = hazardCategories.Locations.Any(location =>
-                string.Equals(location.Trim(), "Outside", StringComparison.OrdinalIgnoreCase));
-            var otherLocations = hazardCategories.Locations
-                .Where(location => !string.Equals(location.Trim(), "Outside", StringComparison.OrdinalIgnoreCase))
+            var locationsWithMostIncidents = activeLocations
+                .Where(location => location.Count == activeLocations[0].Count)
+                .Take(3)
                 .ToArray();
-            var locationText = outsideLocation
-                ? $" Most reports were outside{(otherLocations.Length == 0 ? "" : $" and at {FormatList(otherLocations)}")}."
-                : hazardCategories.Locations.Length == 0
-                    ? ""
-                    : $" Most reports were at {FormatList(hazardCategories.Locations)}.";
-            news.Add($"Most common hazard type: {hazardCategories.Category} ({hazardCategories.Count} reports).{locationText}");
+            var primaryLocation = locationsWithMostIncidents[0];
+            var otherLocations = locationsWithMostIncidents
+                .Skip(1)
+                .Select(location => location.Location)
+                .ToArray();
+            var otherLocationsText = otherLocations.Length == 0
+                ? ""
+                : $" Other locations with the same number: {FormatList(otherLocations)}.";
+            var locationText = IsOutdoorLocation(primaryLocation.Location)
+                ? "outdoors"
+                : $"at {primaryLocation.Location}";
+            news.Add(
+                $"Most incidents: {FormatReportCount(primaryLocation.Count)} {locationText}." +
+                otherLocationsText);
         }
-        else if (reports.Count > 0)
-            news.Add("No common hazard type could be identified from report descriptions.");
 
         var datedReports = reports
             .Where(report => report.DateReported != default && report.DateReported.Date <= today)
             .ToArray();
+        var hazardousMonth = datedReports
+            .GroupBy(report => report.DateReported.Month)
+            .Select(group => new
+            {
+                Month = group.Key,
+                Count = group.Count()
+            })
+            .OrderByDescending(group => group.Count)
+            .ThenBy(group => group.Month)
+            .FirstOrDefault();
+
         var busiestDate = datedReports
             .GroupBy(report => report.DateReported.Date)
             .Select(group => new { Date = group.Key, Count = group.Count() })
             .OrderByDescending(group => group.Count)
             .ThenByDescending(group => group.Date)
             .FirstOrDefault();
-        var busiestWeekday = datedReports
-            .GroupBy(report => report.DateReported.DayOfWeek)
-            .Select(group => new { Day = group.Key, Count = group.Count() })
+        var hazardousWeek = datedReports
+            .GroupBy(report => GetWeekStart(report.DateReported.Date))
+            .Select(group => new { Start = group.Key, Count = group.Count() })
             .OrderByDescending(group => group.Count)
-            .ThenBy(group => group.Day)
+            .ThenByDescending(group => group.Start)
             .FirstOrDefault();
         if (busiestDate is not null)
         {
-            var weekdaySummary = busiestWeekday is null
-                ? ""
-                : $" {busiestWeekday.Day}s are the busiest weekday ({busiestWeekday.Count} reports total).";
             news.Add(
-                $"Most hazardous day: {busiestDate.Date.ToString("MMM. dd", CultureInfo.InvariantCulture)} " +
-                $"({busiestDate.Count} reports).{weekdaySummary}");
+                $"Most hazardous day: {busiestDate.Date.ToString("MMMM dd, yyyy", CultureInfo.InvariantCulture)} " +
+                $"({FormatReportCount(busiestDate.Count)}).");
         }
+        if (hazardousWeek is not null)
+        {
+            var weekEnd = hazardousWeek.Start.AddDays(6);
+            news.Add(
+                $"Most hazardous week: {hazardousWeek.Start.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)}–" +
+                $"{weekEnd.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)} " +
+                $"({FormatReportCount(hazardousWeek.Count)}).");
+        }
+        if (hazardousMonth is not null)
+            news.Add(
+                $"Most hazardous month: {CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(hazardousMonth.Month)} " +
+                $"({FormatReportCount(hazardousMonth.Count)}).");
+        else if (reports.Count > 0)
+            news.Add("Most hazardous month: Unavailable (no report dates).");
 
         if (news.Count == 0)
-            news.Add("No accident reports are available to summarize yet.");
+            news.Add("Report summary: No accident reports are available yet.");
 
         var recentReports = reports
             .OrderByDescending(report => report.DateReported)
-            .Take(5)
             .Select(report => new RecentReport(
                 report.Id,
                 report.Title,
@@ -168,32 +163,6 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
         return new QuickStatsData(statistics, news, recentReports, dailyCounts);
     }
 
-    private static string? PickHazardCategory(string description, string title)
-    {
-        var text = $"{title} {description}";
-        if (ContainsAny(text, "fall", "falling", "slip", "trip", "ice"))
-            return "Slip and fall";
-        if (ContainsAny(text, "fire", "smoke", "burn", "flame"))
-            return "Fire and smoke";
-        if (ContainsAny(text, "water", "leak", "flood", "pipe"))
-            return "Water leak";
-        if (ContainsAny(text, "electrical", "shock", "wire", "outlet", "power"))
-            return "Electrical";
-        if (ContainsAny(text, "door", "glass", "broken", "trip hazard"))
-            return "Structural";
-        if (ContainsAny(text, "chemical", "spill", "hazardous", "gas"))
-            return "Chemical";
-        if (ContainsAny(text, "vehicle", "collision", "traffic", "parking"))
-            return "Vehicle";
-        return null;
-    }
-
-    private static bool ContainsAny(string text, params string[] keywords)
-    {
-        return keywords.Any(keyword =>
-            text.Contains(keyword, StringComparison.OrdinalIgnoreCase));
-    }
-
     private static string FormatList(IReadOnlyList<string> items) => items.Count switch
     {
         0 => string.Empty,
@@ -201,6 +170,16 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
         2 => $"{items[0]} and {items[1]}",
         _ => $"{string.Join(", ", items.Take(items.Count - 1))}, and {items[^1]}"
     };
+
+    private static string FormatReportCount(int count) =>
+        $"{count} {(count == 1 ? "report" : "reports")}";
+
+    private static bool IsOutdoorLocation(string location) =>
+        string.Equals(location.Trim(), "Outdoors", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(location.Trim(), "Outside", StringComparison.OrdinalIgnoreCase);
+
+    private static DateTime GetWeekStart(DateTime date) =>
+        date.AddDays(-(int)date.DayOfWeek);
 
     public async Task<IReadOnlyList<Article>> GetArticlesAsync()
     {
