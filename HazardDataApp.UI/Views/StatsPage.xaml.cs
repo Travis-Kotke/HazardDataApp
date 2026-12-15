@@ -145,7 +145,7 @@ public partial class StatsPage : ContentPage
         if (reportCount is null)
             return;
 
-        await DisplayAlertAsync(
+        await AppDialogs.AlertAsync(this,
             reportCount.Date.ToString("MMM. dd, yyyy"),
             $"Hazards reported: {reportCount.Count}",
             "Close");
@@ -174,7 +174,7 @@ public partial class StatsPage : ContentPage
             $"Status: {(report.IsResolved ? "Resolved" : "Unresolved")}\n" +
             $"Resolution: {resolution}";
 
-        await DisplayAlertAsync(
+        await AppDialogs.AlertAsync(this,
             string.IsNullOrWhiteSpace(report.Title) ? "Accident Details" : report.Title,
             details,
             "Close");

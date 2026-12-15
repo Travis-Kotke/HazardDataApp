@@ -12,6 +12,9 @@ a row does not save anything until Save changes is pressed.
 Home and Article follow the Stats page's blue-gray, white-card, and teal palette.
 Shared card, field, and button styles are defined in `HazardDataApp.UI/App.xaml`
 with explicit colors so controls remain readable in both Windows themes.
+App-controlled alerts, confirmations, report details, and export choices share
+`AppDialogs` / `AppDialogPage`, including scrollable content and safe cancellation.
+System file-sharing dialogs retain their native Windows/Android appearance.
 See [FILES.md](FILES.md) for every created file, including copied platform files/assets.
 
 ```text
@@ -127,17 +130,20 @@ Resolve/Reopen updates `is_resolved`; resolving records the current UTC time in
 `date_resolved`, and reopening clears it. Existing admin SELECT/UPDATE policies
 must allow these actions. Failed writes leave the displayed report unchanged;
 the app does not change policies or run SQL. Each report row has a separate
-Select/Selected button for highlighting, independent of the flag and
+checkbox on the left for export selection and highlighting, independent of the flag and
 Resolve/Reopen actions.
 
-Type filtering is disabled pending confirmation of the new column and category
-values. Resolved-status filtering works.
+Location filtering replaces the unused Type control. Choices come from the
+loaded report locations, with All locations to remove the restriction. It works
+together with the other filters and is reset by Clear filters. No new database
+column is required. Resolved-status filtering works alongside Location filtering
+and the report action buttons described above.
 
 After integrating the latest main, Android and Windows builds pass with no
-errors. Add Article has existing obsolete `DisplayAlert` warnings. Ten temporary
-integration checks passed for real report mapping/filtering, inclusive dates,
-statistics/trends, demo isolation, flag delegation, and invalid input handling.
-Live reads/writes and screen testing still require backend setup/device testing.
+errors; existing warnings remain. Twelve isolated integration checks passed for
+location filtering, flag and resolution updates, selection preservation, UI
+notifications, clearing filters, and invalid report IDs. These checks use a fake
+repository; live admin interactions still require testing in the running app.
 
 ## Proposed articles table
 

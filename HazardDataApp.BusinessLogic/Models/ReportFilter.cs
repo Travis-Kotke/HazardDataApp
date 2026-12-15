@@ -6,6 +6,7 @@ public sealed class ReportFilter
     public DateTime? FromDate { get; init; }
     public DateTime? ToDate { get; init; }
     public string? Severity { get; init; }
+    public string? Location { get; init; }
     public bool? IsResolved { get; init; }
     public bool PublishedOnly { get; init; }
 
@@ -20,6 +21,7 @@ public sealed class ReportFilter
             .Where(report => !FromDate.HasValue || report.DateReported.Date >= FromDate.Value.Date)
             .Where(report => !ToDate.HasValue || report.DateReported.Date <= ToDate.Value.Date)
             .Where(report => Severity is null || report.Severity == Severity)
+            .Where(report => Location is null || string.Equals(report.Location?.Trim(), Location.Trim(), StringComparison.OrdinalIgnoreCase))
             .Where(report => !IsResolved.HasValue || report.IsResolved == IsResolved.Value)
             .Where(report => !PublishedOnly || report.Published)
             .OrderByDescending(report => report.DateReported)

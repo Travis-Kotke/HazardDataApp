@@ -44,11 +44,11 @@ public partial class ArticlePage : ContentPage
 
             ShowArticles(articles);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            await DisplayAlert(
-                "Database Error",
-                ex.Message,
+            await AppDialogs.AlertAsync(this,
+                "Couldn't load articles",
+                "Check your connection and try again.",
                 "OK");
         }
         finally
@@ -65,7 +65,7 @@ public partial class ArticlePage : ContentPage
 
         if (string.IsNullOrWhiteSpace(title))
         {
-            await DisplayAlert(
+            await AppDialogs.AlertAsync(this,
                 "Missing title",
                 "Please enter an article title.",
                 "OK");
@@ -74,7 +74,7 @@ public partial class ArticlePage : ContentPage
 
         if (string.IsNullOrWhiteSpace(body))
         {
-            await DisplayAlert(
+            await AppDialogs.AlertAsync(this,
                 "Missing content",
                 "Please enter the article contents.",
                 "OK");
@@ -97,14 +97,12 @@ public partial class ArticlePage : ContentPage
             ShowArticles(Articles.Where(article => article.Id != saved.Id)
                 .Append(saved).OrderByDescending(article => article.CreatedAt).ToList());
 
-            await DisplayAlertAsync(
-                "Success",
-                editingId.HasValue ? "Article changes saved to Supabase." : "The article was saved to Supabase as a draft.",
-                "OK");
+            await AppDialogs.AlertAsync(this, "Article saved", "Your article has been saved successfully.");
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync("Save Failed", ex.Message, "OK");
+            await AppDialogs.AlertAsync(this, "Couldn't save article",
+                ex is ArgumentException ? ex.Message : "Your article couldn't be saved. Check your connection and try again.");
         }
         finally
         {
@@ -216,7 +214,7 @@ public partial class ArticlePage : ContentPage
     private static string NormalizeEditorText(string? text) => (text ?? "").ReplaceLineEndings("\n");
 
     private async Task<bool> CanLeaveEditorAsync() => !HasUnsavedChanges()
-        || await DisplayAlertAsync("Discard changes?", "This article has unsaved changes.", "Discard", "Keep editing");
+        || await AppDialogs.ConfirmAsync(this, "Discard changes?", "This article has unsaved changes.", "Discard", "Keep editing", destructive: true);
 
     private void SetBusy(bool value)
     {
@@ -242,9 +240,9 @@ public partial class ArticlePage : ContentPage
 
             ShowArticles(Articles.Select(item => item.Id == updated.Id ? updated : item).ToList());
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            await DisplayAlert("Update Failed", ex.Message, "OK");
+            await AppDialogs.AlertAsync(this, "Couldn't update article", "The publication status couldn't be changed. Please try again.");
         }
         finally { SetBusy(false); }
     }
@@ -255,11 +253,11 @@ public partial class ArticlePage : ContentPage
             button.CommandParameter is not Article article)
             return;
 
-        bool confirm = await DisplayAlert(
+        bool confirm = await AppDialogs.ConfirmAsync(this,
             "Delete Article",
             $"Are you sure you want to delete '{article.Title}'?",
             "Delete",
-            "Cancel");
+            "Cancel", destructive: true);
 
         if (!confirm) return;
 
@@ -270,16 +268,16 @@ public partial class ArticlePage : ContentPage
 
             ShowArticles(Articles.Where(item => item.Id != article.Id).ToList());
 
-            await DisplayAlert(
-                "Success",
+            await AppDialogs.AlertAsync(this,
+                "Article deleted",
                 "Article deleted successfully.",
                 "OK");
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            await DisplayAlert(
-                "Delete Failed",
-                ex.Message,
+            await AppDialogs.AlertAsync(this,
+                "Couldn't delete article",
+                "The article couldn't be deleted. Check your connection and try again.",
                 "OK");
         }
         finally { SetBusy(false); }

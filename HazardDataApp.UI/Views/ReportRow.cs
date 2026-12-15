@@ -16,9 +16,6 @@ public sealed class ReportRow(Report report, int index) : INotifyPropertyChanged
     public string StatusLabel => Report.IsResolved ? "Resolved" : "Unresolved";
     public string ResolutionAction => Report.IsResolved ? "Reopen" : "Resolve";
     public string FlagLabel => Report.IsFlagged ? "Unflag" : "Flag";
-    public string SelectionAction => IsSelected ? "Selected" : "Select";
-    public Color SelectionColor => Color.FromArgb(IsSelected ? "#087E8B" : "#E8F3F5");
-    public Color SelectionTextColor => Color.FromArgb(IsSelected ? "#FFFFFF" : "#087E8B");
     public Color FlagColor => Color.FromArgb(Report.IsFlagged ? "#FCE8DD" : "#F3F7FB");
     public Color SeverityColor => Color.FromArgb(Report.Severity switch
     {
@@ -36,9 +33,6 @@ public sealed class ReportRow(Report report, int index) : INotifyPropertyChanged
             isSelected = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Background)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectionAction)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectionColor)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectionTextColor)));
         }
     }
 
