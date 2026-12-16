@@ -5,9 +5,9 @@
     <Shell.ToolbarItems>
         <ToolbarItem x:Name="LogoutItem" Text="Log out" Order="Primary" Clicked="OnLogoutClicked" />
     </Shell.ToolbarItems>
-    <!-- Shell starts with the first declared item, Home. Routes are registered here. -->
+    <!-- Shell starts with the first declared item, Reports. Routes are registered here. -->
     <TabBar Route="main">
-        <ShellContent x:Name="HomeContent" Title="Home" Route="home" />
+        <ShellContent x:Name="HomeContent" Title="Reports" Route="home" />
         <ShellContent x:Name="ArticleContent" Title="Article" Route="article" />
         <ShellContent x:Name="StatsContent" Title="Stats" Route="stats" />
     </TabBar>
