@@ -251,28 +251,7 @@ public partial class StatsPage : ContentPage
         if (e.CurrentSelection.FirstOrDefault() is not RecentReportRow { Report: not null } row)
             return;
 
-        var report = row.Report;
-        var location = string.IsNullOrWhiteSpace(report.Location) ? "Not specified" : report.Location;
-        var floor = string.IsNullOrWhiteSpace(report.Floor) ? "Not specified" : report.Floor;
-        var description = string.IsNullOrWhiteSpace(report.Description) ? "No description provided." : report.Description;
-        var reportedBy = string.IsNullOrWhiteSpace(report.ReportedBy) ? "Unknown" : report.ReportedBy;
-        var resolution = string.IsNullOrWhiteSpace(report.ResolutionNotes)
-            ? "No resolution notes."
-            : report.ResolutionNotes;
-        var details =
-            $"Description: {description}\n\n" +
-            $"Location: {location}{(report.IsInside ? " (Inside)" : "")}\n" +
-            $"Floor: {floor}\n" +
-            $"Severity: {(string.IsNullOrWhiteSpace(report.Severity) ? "Not specified" : report.Severity)}\n" +
-            $"Reported: {report.DateReported:f}\n" +
-            $"Reported by: {reportedBy}\n" +
-            $"Status: {(report.IsResolved ? "Resolved" : "Unresolved")}\n" +
-            $"Resolution: {resolution}";
-
-        await AppDialogs.AlertAsync(this,
-            string.IsNullOrWhiteSpace(report.Title) ? "Accident Details" : report.Title,
-            details,
-            "Close");
+        await AppDialogs.ReportDetailsAsync(this, row.Report);
 
         if (sender is CollectionView collection)
             collection.SelectedItem = null;
