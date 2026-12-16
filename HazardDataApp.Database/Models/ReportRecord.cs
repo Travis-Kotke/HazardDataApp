@@ -21,6 +21,7 @@ public sealed class ReportRecord : BaseModel
     [Column("resolution_notes")] public string ResolutionNotes { get; set; } = "";
     [Column("is_published")] public bool Published { get; set; }
     [Column("is_flagged")] public bool IsFlagged { get; set; }
+    [Column("photo_url")] public string? PhotoUrl { get; set; }
 }
 
 [Table("articles")]

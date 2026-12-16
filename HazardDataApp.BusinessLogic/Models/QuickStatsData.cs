@@ -12,7 +12,10 @@ public sealed record RecentReport(
     DateTime DateReported,
     bool IsResolved,
     DateTime? DateResolved,
-    string ResolutionNotes);
+    string ResolutionNotes,
+    bool Published = false,
+    bool IsFlagged = false,
+    string? PhotoUrl = null);
 
 public sealed record DailyReportCount(DateTime Date, int Count);
 

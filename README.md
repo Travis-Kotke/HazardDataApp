@@ -10,6 +10,26 @@ status or creation date. New article opens a blank creation form. Switching
 articles or choosing New article asks before discarding unsaved changes. The
 three row buttons publish/unpublish, download, or delete the article; selecting
 a row does not save anything until Save changes is pressed.
+
+### Article formatting
+
+The Article editor stores Markdown directly in the existing `articles.body` text
+column. No schema change or conversion of existing articles is required. Select
+text and use Bold, Italic, Heading, List, or Link, then choose Preview to check
+the result. Edit returns to the same text; saving preserves the Markdown source.
+Heading and list buttons apply to the current line or selected lines. Link inserts
+an editable `https://example.com` placeholder. Preview does not save the article.
+
+The student app must render `body` as **CommonMark Markdown**, supporting `**bold**`,
+`*italic*`, `## Heading`, `- bullets`, `1. numbered lists`, and `[label](https://...)`.
+The admin preview uses Markdig with raw HTML disabled and soft line breaks shown
+as line breaks to preserve existing plain-text articles. Match those settings in
+the student app. Render article titles as plain text. Keep raw HTML disabled and
+allow only safe link schemes such as HTTPS/HTTP when students open links. The
+admin preview blocks scripts, remote content, and link navigation. It is a format
+preview; the student app controls its own fonts and layout. Existing downloads
+continue to contain the article title and Markdown source as text.
+
 Reports and Article follow the Stats page's blue-gray, white-card, and teal palette.
 Shared card, field, and button styles are defined in `HazardDataApp.UI/App.xaml`
 with explicit colors so controls remain readable in both Windows themes.

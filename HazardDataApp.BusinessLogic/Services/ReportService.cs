@@ -30,7 +30,7 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
             report.Id, report.Title, report.Description, report.Severity, report.Location,
             report.IsInside, report.Floor, report.ReportedBy, report.DateReported,
             report.IsResolved, report.DateResolved, report.ResolutionNotes,
-            report.Published, report.IsFlagged);
+            report.Published, report.IsFlagged, report.PhotoUrl);
 
     public async Task<ReportStatistics> GetStatisticsAsync()
     {
@@ -141,7 +141,10 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
                 report.DateReported,
                 report.IsResolved,
                 report.DateResolved,
-                report.ResolutionNotes))
+                report.ResolutionNotes,
+                report.Published,
+                report.IsFlagged,
+                report.PhotoUrl))
             .ToArray();
 
         var firstDay = numberOfDays.HasValue

@@ -4,16 +4,29 @@
              x:Class="HazardDataApp.UI.Views.AppDialogPage"
              BackgroundColor="#660F243A" SizeChanged="OnDialogSizeChanged">
     <Grid Padding="24">
-        <Border Style="{StaticResource AdminCardStyle}" Padding="28" MaximumWidthRequest="540"
+        <Border x:Name="DialogCard" Style="{StaticResource AdminCardStyle}" Padding="28" MaximumWidthRequest="540"
                 HorizontalOptions="Fill" VerticalOptions="Center">
             <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="20">
                 <Label x:Name="HeadingLabel" FontSize="22" FontAttributes="Bold" TextColor="#172B4D"
                        SemanticProperties.HeadingLevel="Level1" />
                 <ScrollView Grid.Row="1" x:Name="BodyScroll" MaximumHeightRequest="360">
-                    <VerticalStackLayout Spacing="14">
-                        <Label x:Name="MessageLabel" FontSize="15" TextColor="#526579" LineBreakMode="WordWrap" />
-                        <VerticalStackLayout x:Name="ChoicesLayout" Spacing="10" IsVisible="False" />
-                    </VerticalStackLayout>
+                    <Grid x:Name="DetailsGrid" ColumnDefinitions="*" RowDefinitions="Auto" ColumnSpacing="24" RowSpacing="20">
+                        <VerticalStackLayout Spacing="14">
+                            <Label x:Name="MessageLabel" FontSize="15" TextColor="#526579" LineBreakMode="WordWrap" />
+                            <VerticalStackLayout x:Name="ChoicesLayout" Spacing="10" IsVisible="False" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout x:Name="PhotoPanel" IsVisible="False" Spacing="10">
+                            <Label Text="Photo" FontSize="15" FontAttributes="Bold" TextColor="#172B4D" />
+                            <Border BackgroundColor="#F3F7FB" Stroke="#E1E8F0" StrokeShape="RoundRectangle 8" Padding="12">
+                                <Grid HeightRequest="260">
+                                    <Image x:Name="ReportPhoto" Aspect="AspectFit" IsVisible="False"
+                                           SemanticProperties.Description="Photo attached to this hazard report" />
+                                    <Label x:Name="NoPhotoLabel" Text="No photo attached." FontSize="14" TextColor="#66788A"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
                 </ScrollView>
                 <HorizontalStackLayout Grid.Row="2" Spacing="10" HorizontalOptions="End">
                     <Button x:Name="CancelButton" IsVisible="False" Clicked="OnCancelClicked"

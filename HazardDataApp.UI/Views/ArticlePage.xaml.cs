@@ -14,6 +14,9 @@ public partial class ArticlePage : ContentPage
     private long? selectedArticleId;
     private string originalTitle = "";
     private string originalBody = "";
+    private bool showingPreview;
+    private bool loadingPreviewDocument;
+    private const string PreviewBaseUrl = "https://preview.hazarddataapp.invalid/";
 
     public ObservableCollection<Article> Articles { get; } = new();
 
@@ -24,6 +27,68 @@ public partial class ArticlePage : ContentPage
         this.reportService = reportService;
 
         BindingContext = this;
+    }
+
+    private void OnFormatClicked(object? sender, EventArgs e)
+    {
+        if (busy || changingArticle || showingPreview || sender is not Button { CommandParameter: string format }) return;
+        var edit = ArticleMarkdown.Format(BodyEditor.Text ?? "", BodyEditor.CursorPosition, BodyEditor.SelectionLength, format);
+        BodyEditor.Text = edit.Text;
+        BodyEditor.Focus();
+        Dispatcher.Dispatch(() =>
+        {
+            BodyEditor.CursorPosition = Math.Min(edit.Cursor, BodyEditor.Text?.Length ?? 0);
+            BodyEditor.SelectionLength = Math.Min(edit.Selection, (BodyEditor.Text?.Length ?? 0) - BodyEditor.CursorPosition);
+        });
+    }
+
+    private void OnPreviewClicked(object? sender, EventArgs e)
+    {
+        if (busy || changingArticle) return;
+        SetPreview(!showingPreview);
+    }
+
+    private void SetPreview(bool preview)
+    {
+        showingPreview = preview;
+        EditorBorder.IsVisible = !preview;
+        PreviewBorder.IsVisible = preview;
+        FormattingButtons.IsEnabled = !preview && !busy;
+        HeaderEntry.IsEnabled = !preview && !busy;
+        PreviewButton.Text = preview ? "Edit" : "Preview";
+        FormattingHint.Text = preview ? "Preview only. Choose Edit to keep writing. Links are disabled in preview."
+            : "Select text, then choose a format. Markdown is saved with your article.";
+        loadingPreviewDocument = preview;
+        if (preview)
+        {
+            ArticlePreview.Source = new HtmlWebViewSource
+            {
+                Html = ArticleMarkdown.Preview(HeaderEntry.Text, BodyEditor.Text),
+                BaseUrl = PreviewBaseUrl
+            };
+        }
+        else
+            ArticlePreview.Source = null;
+    }
+
+    // Keep the preview on its local document; article links must not navigate the editor.
+    private void OnPreviewNavigating(object? sender, WebNavigatingEventArgs e)
+    {
+        // WinUI represents NavigateToString's initial document as a data URI.
+        // Allow that one load, then block subsequent data/link navigations.
+        if (loadingPreviewDocument && e.Url?.StartsWith("data:text/html", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            loadingPreviewDocument = false;
+            return;
+        }
+        if (e.Url is not ("about:blank" or "about:srcdoc" or PreviewBaseUrl)) e.Cancel = true;
+    }
+
+    private void OnPreviewNavigated(object? sender, WebNavigatedEventArgs e)
+    {
+        if (e.Result == WebNavigationResult.Success) loadingPreviewDocument = false;
+        else if (showingPreview)
+            FormattingHint.Text = "The preview couldn't load. Choose Edit to return to your article.";
     }
 
     protected override async void OnAppearing()
@@ -161,6 +226,7 @@ public partial class ArticlePage : ContentPage
 
     private void ShowArticle(Article article)
     {
+        SetPreview(false);
         selectedArticleId = article.Id;
         PanelHeading.Text = "Edit Article";
         HeaderEntry.Text = article.Title;
@@ -186,6 +252,7 @@ public partial class ArticlePage : ContentPage
 
     private void ShowNewArticle()
     {
+        SetPreview(false);
         selectedArticleId = null;
         RestoreSelection();
         PanelHeading.Text = "Add Article";
@@ -220,8 +287,10 @@ public partial class ArticlePage : ContentPage
     {
         busy = value;
         ArticlesList.IsEnabled = !value;
-        HeaderEntry.IsEnabled = !value;
+        HeaderEntry.IsEnabled = !value && !showingPreview;
         BodyEditor.IsEnabled = !value;
+        FormattingButtons.IsEnabled = !value && !showingPreview;
+        PreviewButton.IsEnabled = !value;
         SaveArticleButton.IsEnabled = !value;
         NewArticleButton.IsEnabled = !value;
     }

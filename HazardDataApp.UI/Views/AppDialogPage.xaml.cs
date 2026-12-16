@@ -6,14 +6,29 @@ public partial class AppDialogPage : ContentPage
     private readonly TaskCompletionSource<string?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly string accept;
     private bool closing;
+    private readonly bool showPhoto;
 
     public Task<string?> Result => completion.Task;
 
     public AppDialogPage(string title, string message, string accept = "OK", string? cancel = null,
-        IReadOnlyList<string>? choices = null, bool destructive = false)
+        IReadOnlyList<string>? choices = null, bool destructive = false,
+        bool showPhoto = false, string? photoUrl = null)
     {
         InitializeComponent();
         this.accept = accept;
+        this.showPhoto = showPhoto;
+        if (showPhoto)
+        {
+            DialogCard.MaximumWidthRequest = 920;
+            PhotoPanel.IsVisible = true;
+            if (Uri.TryCreate(photoUrl, UriKind.Absolute, out var photoUri)
+                && (photoUri.Scheme == Uri.UriSchemeHttps || photoUri.Scheme == Uri.UriSchemeHttp))
+            {
+                ReportPhoto.Source = ImageSource.FromUri(photoUri);
+                ReportPhoto.IsVisible = true;
+                NoPhotoLabel.IsVisible = false;
+            }
+        }
         HeadingLabel.Text = title;
         MessageLabel.Text = message;
         MessageLabel.IsVisible = !string.IsNullOrEmpty(message);
@@ -70,6 +85,20 @@ public partial class AppDialogPage : ContentPage
         if (!closing) completion.TrySetResult(null);
     }
 
-    private void OnDialogSizeChanged(object? sender, EventArgs e) =>
-        BodyScroll.MaximumHeightRequest = Math.Min(360, Math.Max(60, Height - 240));
+    private void OnDialogSizeChanged(object? sender, EventArgs e)
+    {
+        BodyScroll.MaximumHeightRequest = Math.Min(showPhoto ? 520 : 360, Math.Max(60, Height - 240));
+        if (!showPhoto) return;
+
+        // Keep the photo beside the details on desktop and below them on narrow screens.
+        var wide = Width >= 720;
+        DetailsGrid.ColumnDefinitions.Clear();
+        DetailsGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        if (wide) DetailsGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        DetailsGrid.RowDefinitions.Clear();
+        DetailsGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        if (!wide) DetailsGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        Grid.SetColumn(PhotoPanel, wide ? 1 : 0);
+        Grid.SetRow(PhotoPanel, wide ? 0 : 1);
+    }
 }

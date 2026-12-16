@@ -16,6 +16,7 @@ public partial class HomePage : ContentPage
     private List<string> locations = [];
     private string? selectedLocation;
     private bool updatingLocations;
+    private bool showingReportDetails;
 
     public HomePage(IReportService reportService)
     {
@@ -39,6 +40,14 @@ public partial class HomePage : ContentPage
     }
 
     private async void OnRefreshClicked(object? sender, EventArgs e) => await LoadAsync();
+
+    private async void OnReportTapped(object? sender, TappedEventArgs e)
+    {
+        if (busy || showingReportDetails || sender is not View { BindingContext: ReportRow row }) return;
+        showingReportDetails = true;
+        try { await AppDialogs.ReportDetailsAsync(this, row.Report); }
+        finally { showingReportDetails = false; }
+    }
 
     private async void OnExportClicked(object? sender, EventArgs e)
     {

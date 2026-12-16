@@ -54,6 +54,7 @@ Source files and copied assets added for the project skeleton (build outputs are
 - `HazardDataApp.UI/Services/DemoReportService.cs`
 - `HazardDataApp.UI/Views/AddArticlePage.xaml`
 - `HazardDataApp.UI/Views/AddArticlePage.xaml.cs`
+- `HazardDataApp.UI/Views/ArticleMarkdown.cs` — Markdown toolbar edits and safe local preview rendering.
 - `HazardDataApp.UI/Views/HomePage.xaml`
 - `HazardDataApp.UI/Views/HomePage.xaml.cs`
 - `HazardDataApp.UI/Views/QuickStatsPage.xaml`

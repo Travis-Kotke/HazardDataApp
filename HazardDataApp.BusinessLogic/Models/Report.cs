@@ -15,4 +15,5 @@ public sealed record Report(
     DateTime? DateResolved,
     string ResolutionNotes,
     bool Published,
-    bool IsFlagged);
+    bool IsFlagged,
+    string? PhotoUrl = null);

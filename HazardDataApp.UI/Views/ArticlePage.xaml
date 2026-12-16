@@ -25,6 +25,13 @@
                 <Setter Property="BackgroundColor" Value="#FDECEE" />
                 <Setter Property="BorderColor" Value="#ECC9CF" />
             </Style>
+            <Style x:Key="FormattingButtonStyle" TargetType="Button" BasedOn="{StaticResource AdminSecondaryButtonStyle}">
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="MinimumWidthRequest" Value="40" />
+                <Setter Property="MinimumHeightRequest" Value="36" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Margin" Value="0,0,4,4" />
+            </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
@@ -133,7 +140,7 @@
                     </Grid>
                     <Label Grid.Row="1" x:Name="ArticleStatus" IsVisible="False" TextColor="#66788A" FontSize="13" />
 
-                    <Grid Grid.Row="2" x:Name="ArticleForm" RowDefinitions="Auto,*,Auto" RowSpacing="14">
+                    <Grid Grid.Row="2" x:Name="ArticleForm" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
 
                     <Border Grid.Row="0" Style="{StaticResource AdminFieldStyle}">
                     <Entry
@@ -148,11 +155,24 @@
                     </Entry>
                     </Border>
 
-                    <Border Grid.Row="1" Style="{StaticResource AdminFieldStyle}" Padding="10,8">
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <FlexLayout x:Name="FormattingButtons" Wrap="Wrap" AlignItems="Start">
+                            <Button Text="B" FontAttributes="Bold" CommandParameter="bold" Clicked="OnFormatClicked" Style="{StaticResource FormattingButtonStyle}" ToolTipProperties.Text="Bold" SemanticProperties.Description="Bold" />
+                            <Button Text="I" FontAttributes="Italic" CommandParameter="italic" Clicked="OnFormatClicked" Style="{StaticResource FormattingButtonStyle}" ToolTipProperties.Text="Italic" SemanticProperties.Description="Italic" />
+                            <Button Text="H2" CommandParameter="heading" Clicked="OnFormatClicked" Style="{StaticResource FormattingButtonStyle}" ToolTipProperties.Text="Heading" SemanticProperties.Description="Heading" />
+                            <Button Text="• List" CommandParameter="bullets" Clicked="OnFormatClicked" Style="{StaticResource FormattingButtonStyle}" ToolTipProperties.Text="Bulleted list" />
+                            <Button Text="1. List" CommandParameter="numbered" Clicked="OnFormatClicked" Style="{StaticResource FormattingButtonStyle}" ToolTipProperties.Text="Numbered list" />
+                            <Button Text="Link" CommandParameter="link" Clicked="OnFormatClicked" Style="{StaticResource FormattingButtonStyle}" ToolTipProperties.Text="Insert link" />
+                        </FlexLayout>
+                        <Button Grid.Column="1" x:Name="PreviewButton" Text="Preview" Clicked="OnPreviewClicked" Style="{StaticResource FormattingButtonStyle}" VerticalOptions="Start" />
+                    </Grid>
+                    <Label Grid.Row="2" x:Name="FormattingHint" Text="Select text, then choose a format. Markdown is saved with your article."
+                           FontSize="12" TextColor="#66788A" />
+                    <Border Grid.Row="3" x:Name="EditorBorder" Style="{StaticResource AdminFieldStyle}" Padding="10,8">
                     <Editor
                             x:Name="BodyEditor"
                             SemanticProperties.Description="Article contents"
-                            Placeholder="Text input"
+                            Placeholder="Write your article here…"
                             PlaceholderColor="#66788A"
                             TextColor="#26364A"
                             BackgroundColor="Transparent" FontSize="15"
@@ -160,8 +180,11 @@
                             VerticalOptions="Fill"
                             />
                     </Border>
+                    <Border Grid.Row="3" x:Name="PreviewBorder" IsVisible="False" Style="{StaticResource AdminFieldStyle}" Padding="0" BackgroundColor="White">
+                        <WebView x:Name="ArticlePreview" BackgroundColor="White" Navigating="OnPreviewNavigating" Navigated="OnPreviewNavigated" />
+                    </Border>
 
-                    <Button Grid.Row="2"
+                    <Button Grid.Row="4"
                             x:Name="SaveArticleButton"
                             Text="Add article"
                             HorizontalOptions="End"
