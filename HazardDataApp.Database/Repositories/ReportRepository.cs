@@ -110,4 +110,44 @@ internal sealed class ReportRepository(SupabaseConnection connection) : IReportR
             .Where(article => article.Id == id)
             .Delete();
     }
+
+    public async Task<IReadOnlyList<CampusBuildingRecord>> GetCampusBuildingsAsync()
+    {
+        var client = await connection.GetClientAsync();
+        var response = await client.From<CampusBuildingRecord>()
+            .Order("name", Supabase.Postgrest.Constants.Ordering.Ascending)
+            .Get();
+        return response.Models;
+    }
+
+    public async Task<CampusBuildingRecord> AddCampusBuildingAsync(CampusBuildingRecord building)
+    {
+        var client = await connection.GetClientAsync();
+        var response = await client.From<CampusBuildingRecord>().Insert(building);
+        return response.Models.Single();
+    }
+
+    public async Task<CampusBuildingRecord> UpdateCampusBuildingAsync(
+        string existingName, CampusBuildingRecord building)
+    {
+        var client = await connection.GetClientAsync();
+        var response = await client.From<CampusBuildingRecord>()
+            .Where(item => item.Name == existingName)
+            .Set(item => item.Name, building.Name)
+            .Set(item => item.Lat, building.Lat)
+            .Set(item => item.Long, building.Long)
+            .Set(item => item.Floors, building.Floors)
+            .Set(item => item.Basement, building.Basement)
+            .Update();
+        return response.Models.SingleOrDefault()
+            ?? throw new InvalidOperationException("The building could not be saved. It may have been deleted, or your account may not have permission.");
+    }
+
+    public async Task DeleteCampusBuildingAsync(string name)
+    {
+        var client = await connection.GetClientAsync();
+        await client.From<CampusBuildingRecord>()
+            .Where(building => building.Name == name)
+            .Delete();
+    }
 }

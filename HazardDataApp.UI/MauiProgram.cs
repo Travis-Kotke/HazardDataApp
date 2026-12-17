@@ -29,6 +29,7 @@ public static class MauiProgram
         // Fresh pages per session prevent another login seeing the previous user's data.
         builder.Services.AddTransient<HomePage>();
         builder.Services.AddTransient<ArticlePage>();
+        builder.Services.AddTransient<BuildingPage>();
         builder.Services.AddTransient<StatsPage>();
         builder.Services.AddTransient<AppShell>();
         builder.Services.AddSingleton<Func<AppShell>>(services => () => services.GetRequiredService<AppShell>());

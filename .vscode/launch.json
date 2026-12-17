@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "HazardDataApp.UI (Windows)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}\\HazardDataApp.UI\\bin\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\HazardDataApp.UI.exe",
+      "cwd": "${workspaceFolder}\\HazardDataApp.UI\\bin\\Debug\\net10.0-windows10.0.19041.0\\win-x64",
+      "preLaunchTask": "build-windows"
+    }
+  ]
+}

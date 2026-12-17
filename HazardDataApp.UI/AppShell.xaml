@@ -9,6 +9,7 @@
     <TabBar Route="main">
         <ShellContent x:Name="HomeContent" Title="Reports" Route="home" />
         <ShellContent x:Name="ArticleContent" Title="Article" Route="article" />
+        <ShellContent x:Name="BuildingsContent" Title="Buildings" Route="buildings" />
         <ShellContent x:Name="StatsContent" Title="Stats" Route="stats" />
     </TabBar>
 </Shell>
