@@ -9,7 +9,7 @@ public partial class AppShell : Shell
     private readonly Func<LoginPage> createLoginPage;
     private bool signingOut;
 
-    public AppShell(HomePage home, ArticlePage article, StatsPage stats,
+    public AppShell(HomePage home, ArticlePage article, BuildingPage buildings, StatsPage stats,
         IAuthService authService, Func<LoginPage> createLoginPage)
     {
         InitializeComponent();
@@ -17,6 +17,7 @@ public partial class AppShell : Shell
         this.createLoginPage = createLoginPage;
         HomeContent.Content = home;
         ArticleContent.Content = article;
+        BuildingsContent.Content = buildings;
         StatsContent.Content = stats;
     }
 

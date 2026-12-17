@@ -14,4 +14,8 @@ public interface IReportService
     Task<Article> UpdateArticleAsync(long id, string title, string body);
     Task<Article> SetArticlePublishedAsync(long id, bool isPublished);
     Task DeleteArticleAsync(long id);
+    Task<IReadOnlyList<CampusBuilding>> GetCampusBuildingsAsync();
+    Task<CampusBuilding> AddCampusBuildingAsync(CampusBuilding building);
+    Task<CampusBuilding> UpdateCampusBuildingAsync(string existingName, CampusBuilding building);
+    Task DeleteCampusBuildingAsync(string name);
 }

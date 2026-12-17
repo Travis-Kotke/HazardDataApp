@@ -89,3 +89,10 @@ Login branch additions:
 - `HazardDataApp.UI/Views/AppDialogPage.xaml`
 - `HazardDataApp.UI/Views/AppDialogPage.xaml.cs`
 - `HazardDataApp.UI/Views/AppDialogs.cs`
+
+Campus buildings additions:
+
+- `HazardDataApp.BusinessLogic/Models/CampusBuilding.cs`
+- `HazardDataApp.Database/Models/CampusBuildingRecord.cs`
+- `HazardDataApp.UI/Views/BuildingPage.xaml`
+- `HazardDataApp.UI/Views/BuildingPage.xaml.cs`

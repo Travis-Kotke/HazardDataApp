@@ -238,6 +238,76 @@ internal sealed class ReportService(IReportRepository repository) : IReportServi
         return repository.DeleteArticleAsync(id);
     }
 
+    public async Task<IReadOnlyList<CampusBuilding>> GetCampusBuildingsAsync()
+    {
+        var records = await repository.GetCampusBuildingsAsync();
+        return records.Select(MapCampusBuilding).ToList();
+    }
+
+    public async Task<CampusBuilding> AddCampusBuildingAsync(CampusBuilding building)
+    {
+        ValidateCampusBuilding(building);
+        var name = building.Name.Trim();
+        var existingBuildings = await repository.GetCampusBuildingsAsync();
+        if (existingBuildings.Any(existing =>
+                string.Equals(existing.Name, name, StringComparison.Ordinal)))
+            throw new ArgumentException($"A building named '{name}' already exists.", nameof(building));
+
+        var record = await repository.AddCampusBuildingAsync(MapCampusBuildingRecord(building));
+        return MapCampusBuilding(record);
+    }
+
+    public async Task<CampusBuilding> UpdateCampusBuildingAsync(
+        string existingName, CampusBuilding building)
+    {
+        if (string.IsNullOrWhiteSpace(existingName))
+            throw new ArgumentException("A valid building name is required.", nameof(existingName));
+        ValidateCampusBuilding(building);
+        var record = await repository.UpdateCampusBuildingAsync(
+            existingName, MapCampusBuildingRecord(building));
+        return MapCampusBuilding(record);
+    }
+
+    public Task DeleteCampusBuildingAsync(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("A valid building name is required.", nameof(name));
+        return repository.DeleteCampusBuildingAsync(name);
+    }
+
+    private static void ValidateCampusBuilding(CampusBuilding building)
+    {
+        ArgumentNullException.ThrowIfNull(building);
+        if (string.IsNullOrWhiteSpace(building.Name))
+            throw new ArgumentException("Building name is required.", nameof(building));
+        if (building.Lat is < -90 or > 90)
+            throw new ArgumentOutOfRangeException(nameof(building), "Latitude must be between -90 and 90 degrees.");
+        if (building.Long is < -180 or > 180)
+            throw new ArgumentOutOfRangeException(nameof(building), "Longitude must be between -180 and 180 degrees.");
+        if (building.Floors <= 0)
+            throw new ArgumentOutOfRangeException(nameof(building), "Floors must be greater than zero.");
+    }
+
+    private static CampusBuilding MapCampusBuilding(
+        HazardDataApp.Database.Models.CampusBuildingRecord record) => new()
+    {
+        Name = record.Name,
+        Lat = record.Lat,
+        Long = record.Long,
+        Floors = record.Floors,
+        Basement = record.Basement
+    };
+
+    private static HazardDataApp.Database.Models.CampusBuildingRecord MapCampusBuildingRecord(
+        CampusBuilding building) => new()
+    {
+        Name = building.Name.Trim(),
+        Lat = building.Lat,
+        Long = building.Long,
+        Floors = building.Floors,
+        Basement = building.Basement
+    };
+
     private static Article MapArticle(HazardDataApp.Database.Models.ArticleRecord record)
     {
         return new Article

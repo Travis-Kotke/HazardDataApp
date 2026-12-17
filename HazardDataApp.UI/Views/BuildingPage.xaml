@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="HazardDataApp.UI.Views.BuildingPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Buildings"
+    BackgroundColor="#F3F6FA">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="BuildingDeleteButtonStyle" TargetType="ImageButton">
+                <Setter Property="BackgroundColor" Value="#FDECEE" />
+                <Setter Property="BorderColor" Value="#ECC9CF" />
+                <Setter Property="BorderWidth" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="MinimumWidthRequest" Value="0" />
+                <Setter Property="MinimumHeightRequest" Value="0" />
+                <Setter Property="WidthRequest" Value="{OnPlatform Default=44, WinUI=36}" />
+                <Setter Property="HeightRequest" Value="{OnPlatform Default=44, WinUI=36}" />
+                <Setter Property="Padding" Value="8" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid Padding="24,20" ColumnDefinitions="0.95*,1.05*" ColumnSpacing="18">
+        <Border Grid.Column="0" Style="{StaticResource AdminCardStyle}">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+                <Label Text="Campus buildings" FontSize="20" FontAttributes="Bold" TextColor="#172B4D" />
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" BackgroundColor="#F3F7FB" Padding="12,10">
+                    <Label Text="Name" FontAttributes="Bold" TextColor="#26364A" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="Actions" HorizontalOptions="End"
+                           FontAttributes="Bold" TextColor="#26364A" VerticalOptions="Center" />
+                </Grid>
+
+                <CollectionView Grid.Row="2"
+                                x:Name="BuildingsList"
+                                ItemsSource="{Binding Buildings}"
+                                SelectionMode="Single"
+                                SelectionChanged="OnBuildingSelectionChanged">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" Margin="0,2" Padding="12,10"
+                                    BackgroundColor="{Binding RowColor}">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="#E8F3F5" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="36">
+                                    <Label Text="{Binding Name}" TextColor="#26364A" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+                                    <ImageButton Grid.Column="1"
+                                                 Source="article_delete.png"
+                                                 Clicked="OnDeleteBuildingClicked"
+                                                 Style="{StaticResource BuildingDeleteButtonStyle}"
+                                                 ToolTipProperties.Text="Delete building"
+                                                 CommandParameter="{Binding .}"
+                                                 AutomationProperties.Name="Delete building" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <Label Text="No campus buildings found." TextColor="#66788A"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Style="{StaticResource AdminCardStyle}">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Label x:Name="PanelHeading" Text="Add Building" FontSize="20"
+                           FontAttributes="Bold" TextColor="#172B4D" VerticalOptions="Center" />
+                    <Button Grid.Column="1" x:Name="NewBuildingButton" Text="New building"
+                            Clicked="OnNewBuildingClicked" IsVisible="False" Padding="12,6"
+                            Style="{StaticResource AdminSecondaryButtonStyle}" />
+                </Grid>
+
+                <Label Grid.Row="1" x:Name="BuildingStatus" IsVisible="False"
+                       TextColor="#66788A" FontSize="13" />
+
+                <Grid Grid.Row="2" RowDefinitions="*,Auto" RowSpacing="12">
+                    <ScrollView>
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Name *" FontSize="13" FontAttributes="Bold" TextColor="#26364A" />
+                            <Border Style="{StaticResource AdminFieldStyle}">
+                                <Entry x:Name="NameEntry" Placeholder="Building name" PlaceholderColor="#66788A"
+                                       TextColor="#26364A"
+                                       BackgroundColor="Transparent" FontSize="15" HeightRequest="44"
+                                       ClearButtonVisibility="WhileEditing" />
+                            </Border>
+
+                            <Label Text="Latitude *" FontSize="13" FontAttributes="Bold" TextColor="#26364A" />
+                            <Border Style="{StaticResource AdminFieldStyle}">
+                                <Entry x:Name="LatEntry" Placeholder="Latitude" PlaceholderColor="#66788A"
+                                       TextColor="#26364A" BackgroundColor="Transparent" FontSize="15" HeightRequest="44" />
+                            </Border>
+
+                            <Label Text="Longitude *" FontSize="13" FontAttributes="Bold" TextColor="#26364A" />
+                            <Border Style="{StaticResource AdminFieldStyle}">
+                                <Entry x:Name="LongEntry" Placeholder="Longitude" PlaceholderColor="#66788A"
+                                       TextColor="#26364A" BackgroundColor="Transparent" FontSize="15" HeightRequest="44" />
+                            </Border>
+
+                            <Label Text="Floors *" FontSize="13" FontAttributes="Bold" TextColor="#26364A" />
+                            <Border Style="{StaticResource AdminFieldStyle}">
+                                <Entry x:Name="FloorsEntry" Placeholder="Number of floors" PlaceholderColor="#66788A"
+                                       Keyboard="Numeric"
+                                       TextColor="#26364A" BackgroundColor="Transparent" FontSize="15" HeightRequest="44" />
+                            </Border>
+
+                            <Border Style="{StaticResource AdminFieldStyle}" Padding="12,8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Basement" FontSize="15" TextColor="#26364A" VerticalOptions="Center" />
+                                    <Switch Grid.Column="1" x:Name="BasementSwitch" OnColor="#087E8B"
+                                            ThumbColor="White" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <Button Grid.Row="1" x:Name="SaveBuildingButton" Text="Add building"
+                            HorizontalOptions="End" WidthRequest="150" Clicked="OnSaveBuildingClicked"
+                            Style="{StaticResource AdminPrimaryButtonStyle}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -2,8 +2,8 @@
 
 .NET 10 MAUI Android and Windows admin companion to the student safety app.
 The app opens on a full-page admin login screen. After sign-in, the Reports tab
-lists and filters reports, Article manages safety articles, and Stats summarizes
-reports.
+lists and filters reports, Article manages safety articles, Buildings manages
+campus buildings, and Stats summarizes reports.
 On Article, select a row to edit its title and contents in the right-hand panel.
 Save changes updates that article in Supabase without changing its publication
 status or creation date. New article opens a blank creation form. Switching
@@ -33,6 +33,14 @@ continue to contain the article title and Markdown source as text.
 Reports and Article follow the Stats page's blue-gray, white-card, and teal palette.
 Shared card, field, and button styles are defined in `HazardDataApp.UI/App.xaml`
 with explicit colors so controls remain readable in both Windows themes.
+The Buildings tab lists rows from `campus_buildings`; select a building to edit
+`name`, `Lat`, `Long`, `floors`, or `basement`, or use New building and the row's
+delete action. Name, Latitude, Longitude, and Floors are required; Basement is
+always saved as an explicit on/off value. The table uses `name` as its unique key,
+with case-sensitive `Lat` and `Long` column names. The signed-in admin's Supabase
+policies must allow select, insert, update, and delete on this table. Latitude and
+Longitude are range-validated; buildings more than one mile from the UW Oshkosh
+campus reference coordinates require confirmation before saving.
 App-controlled alerts, confirmations, report details, and export choices share
 `AppDialogs` / `AppDialogPage`, including scrollable content and safe cancellation.
 System file-sharing dialogs retain their native Windows/Android appearance.
@@ -55,8 +63,8 @@ HazardDataApp.sln
 UI references only BusinessLogic. `IAuthService` validates sign-in and admin
 access; `IAuthRepository` handles Supabase authentication inside Database. Reports
 and authentication share one initialized Supabase client, so report queries use
-the signed-in session. `IReportService` and `IReportRepository` handle report and
-article data. Services are registered through `AddHazardBusinessLogic()`.
+the signed-in session. `IReportService` and `IReportRepository` handle report, article, and campus
+building data. Services are registered through `AddHazardBusinessLogic()`.
 
 ## Admin login
 
@@ -119,7 +127,7 @@ Run from Visual Studio by selecting `Windows Machine` or an Android emulator.
 
 Reports is Shell's first declared tab. Its route remains `//main/home`; navigate
 using the tabs, or Shell routes `//main/home`, `//main/add-article`, and
-`//main/quick-stats`.
+`//main/buildings` or `//main/quick-stats`.
 
 Quick Stats currently shows sample reports and a generated seven-day trend.
 After configuring Supabase and switching its page registration, it will use
